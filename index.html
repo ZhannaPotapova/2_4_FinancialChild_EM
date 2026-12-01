@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Основи фінансової грамотності для малят</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Основні стилі шрифту та фону, адаптовані під дітей 6-8 років */
+    :root {
+      --bg-cream: #fffdf5;
+      --accent-sky: #38bdf8;
+      --accent-sun: #facc15;
+      --accent-mint: #34d399;
+      --accent-berry: #fb7185;
+      --accent-grape: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 45%, #fdf2f8 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Приємні тактильні кнопки з об'ємом */
+    .btn-3d {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-3d:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    /* Плавні анімації */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes nfcPulse {
+      0% { transform: translateX(0px) scale(1); }
+      50% { transform: translateX(18px) scale(1.05); }
+      100% { transform: translateX(0px) scale(1); }
+    }
+    @keyframes shieldBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .animate-nfc {
+      animation: nfcPulse 1.4s ease-in-out infinite;
+    }
+    .animate-shield {
+      animation: shieldBounce 1.8s ease-in-out infinite;
+    }
+
+    /* Стилізація банкнот та монет */
+    .bill-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 2px solid #10b981;
+      box-shadow: 0 4px 0 #059669;
+    }
+    .coin-circle {
+      background: radial-gradient(circle at 30% 30%, #fef08a, #eab308);
+      border: 2px solid #ca8a04;
+      box-shadow: 0 3px 0 #a16207;
+    }
+    .coin-silver {
+      background: radial-gradient(circle at 30% 30%, #f1f5f9, #94a3b8);
+      border: 2px solid #64748b;
+      box-shadow: 0 3px 0 #475569;
+    }
+
+    /* Кастомний скролбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="selection:bg-yellow-200 selection:text-slate-900">
+  <!-- Контейнер для спливаючих повідомлень / підказок (заміна alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Верхня навігаційна панель -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-sky-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Логотип та назва додатку -->
+      <button
+        id="nav-home-brand"
+        onclick="navigateTo('menu')"
+        class="btn-3d flex items-center gap-2.5 text-left rounded-2xl px-2 py-1 hover:bg-sky-50 focus:outline-none"
+        title="Повернутися до головного меню"
+      >
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-400 to-orange-400 flex items-center justify-center shadow-md border-2 border-white text-2xl">
+          🪙
+        </div>
+        <div>
+          <div class="text-sm sm:text-lg font-black text-slate-800 leading-tight">
+            Основи фінансової грамотності для малят
+          </div>
+          <div class="text-[11px] sm:text-xs font-bold text-sky-600">
+            Інформатика • 2–4 класи • Граємо та рахуємо!
+          </div>
+        </div>
+      </button>
+
+      <!-- Профіль учня, звук та Режим вчителя -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="student-badge" class="hidden sm:flex items-center gap-2 bg-amber-50 border-2 border-amber-200 text-amber-900 px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-extrabold">
+          <span>🎒</span>
+          <span id="header-student-info">Учень • Клас</span>
+        </div>
+
+        <button
+          id="btn-sound-toggle"
+          onclick="toggleSound()"
+          class="btn-3d flex items-center gap-1.5 bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 px-3 py-2 rounded-2xl text-xs sm:text-sm font-extrabold"
+          aria-label="Увімкнути або вимкнути звук"
+        >
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden md:inline">Звук увімк.</span>
+        </button>
+
+        <button
+          id="btn-teacher-mode"
+          onclick="openTeacherModal()"
+          class="btn-3d flex items-center gap-1.5 bg-purple-100 hover:bg-purple-200 text-purple-900 border-2 border-purple-300 px-3 py-2 rounded-2xl text-xs sm:text-sm font-extrabold"
+        >
+          <span>👩‍🏫</span>
+          <span>Режим вчителя</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Головний робочий простір додатку -->
+  <main id="app-root" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 pb-16">
+    <!-- Сюди рендеряться екрани через JavaScript -->
+  </main>
+
+  <!-- Модальне вікно Режиму вчителя -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border-4 border-purple-300 shadow-2xl p-4 sm:p-6 animate-pop">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b-2 border-purple-100">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center text-2xl border-2 border-purple-200">
+            👩‍🏫
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">Режим вчителя</h2>
+            <p class="text-xs sm:text-sm font-semibold text-slate-500">
+              Зміна цін товарів у 6 магазинах та перегляд успіхів учня
+            </p>
+          </div>
+        </div>
+        <button
+          onclick="closeTeacherModal()"
+          class="btn-3d w-10 h-10 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-lg flex items-center justify-center"
+          aria-label="Закрити вікно вчителя"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Блок входу в режим вчителя (простий код для захисту від випадкового натискання дитиною) -->
+      <div id="teacher-auth-box" class="py-6">
+        <div class="max-w-md mx-auto bg-purple-50 border-2 border-purple-200 rounded-3xl p-5 text-center space-y-4">
+          <div class="text-4xl">🔐</div>
+          <h3 class="text-lg font-black text-purple-950">Вхід для вчителя</h3>
+          <p class="text-sm text-purple-800 font-semibold">
+            Введіть код доступу вчителя (підказка: <span class="bg-white px-2 py-0.5 rounded-lg border border-purple-300 font-black">1234</span>) або натисніть «Швидкий вхід вчителя».
+          </p>
+          <input
+            id="teacher-pin-input"
+            type="password"
+            maxlength="6"
+            placeholder="Код (напр. 1234)"
+            class="w-full text-center text-xl font-black tracking-widest px-4 py-3 rounded-2xl border-2 border-purple-300 bg-white focus:outline-none focus:border-purple-500"
+          />
+          <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+            <button
+              onclick="verifyTeacherPin()"
+              class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-5 py-3 rounded-2xl shadow-md"
+            >
+              Увійти
+            </button>
+            <button
+              onclick="unlockTeacherDirect()"
+              class="btn-3d bg-white hover:bg-purple-100 text-purple-800 border-2 border-purple-300 font-extrabold px-5 py-3 rounded-2xl"
+            >
+              Швидкий вхід вчителя
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Панель керування цінами та прогресом після входу -->
+      <div id="teacher-panel-box" class="hidden pt-5 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-purple-50 p-3.5 rounded-2xl border-2 border-purple-200">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-extrabold text-purple-950 text-sm">Оберіть магазин:</span>
+            <select
+              id="teacher-shop-select"
+              onchange="renderTeacherPriceEditor()"
+              class="bg-white border-2 border-purple-300 rounded-xl px-3 py-2 font-extrabold text-sm text-slate-800 focus:outline-none"
+            ></select>
+          </div>
+          <button
+            onclick="resetAllShopPrices()"
+            class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-4 py-2 rounded-xl text-sm shadow-sm"
+          >
+            ↺ Скинути всі ціни до початкових
+          </button>
+        </div>
+
+        <div id="teacher-prices-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Зведення прогресу учня для вчителя -->
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4">
+          <h3 class="font-black text-sky-950 mb-2 flex items-center gap-2">
+            <span>📊</span> Поточна активність учня
+          </h3>
+          <div id="teacher-student-summary" class="text-sm font-bold text-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. ЗВУКОВИЙ РУШІЙ (Web Audio API) — без зовнішніх файлів, з кнопкою вимкнення
+       ========================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            ctx = new AudioCtx();
+          }
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration = 0.14, type = 'sine', delay = 0, gainPeak = 0.14) {
+        if (!enabled) return;
+        try {
+          const audioCtx = getContext();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // Ігноруємо помилки аудіо на обмежених пристроях
+        }
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => {
+          enabled = !enabled;
+          if (enabled) {
+            playTone(587.33, 0.12, 'triangle', 0, 0.12);
+          }
+          return enabled;
+        },
+        click: () => playTone(523.25, 0.08, 'sine', 0, 0.1),
+        addToCart: () => {
+          playTone(523.25, 0.09, 'triangle', 0, 0.13);
+          playTone(659.25, 0.12, 'triangle', 0.08, 0.13);
+        },
+        coin: () => {
+          playTone(987.77, 0.08, 'sine', 0, 0.12);
+          playTone(1318.51, 0.18, 'sine', 0.07, 0.12);
+        },
+        success: () => {
+          playTone(523.25, 0.12, 'triangle', 0, 0.14);
+          playTone(659.25, 0.12, 'triangle', 0.11, 0.14);
+          playTone(783.99, 0.22, 'triangle', 0.22, 0.16);
+        },
+        error: () => {
+          playTone(260, 0.16, 'sawtooth', 0, 0.09);
+          playTone(210, 0.2, 'sawtooth', 0.14, 0.09);
+        },
+        checkout: () => {
+          playTone(440, 0.1, 'sine', 0, 0.12);
+          playTone(554.37, 0.1, 'sine', 0.1, 0.12);
+          playTone(659.25, 0.1, 'sine', 0.2, 0.12);
+          playTone(880, 0.25, 'triangle', 0.3, 0.15);
+        },
+        win: () => {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, idx) => playTone(n, 0.16, 'triangle', idx * 0.11, 0.15));
+        }
+      };
+    })();
+
+    function toggleSound() {
+      const state = SoundFX.toggle();
+      document.getElementById('sound-icon').textContent = state ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = state ? 'Звук увімк.' : 'Звук вимк.';
+      showToast(state ? 'Звукові підказки увімкнено!' : 'Звук вимкнено', 'info');
+    }
+
+    /* ==========================================================================
+       2. ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ ГРИВЕНЬ І КОПІЙОК (100 коп. = 1 грн)
+       ========================================================================== */
+    function formatKop(totalKop) {
+      const safe = Math.max(0, Math.round(totalKop));
+      const grn = Math.floor(safe / 100);
+      const kop = safe % 100;
+      const kopStr = String(kop).padStart(2, '0');
+      return `${grn} грн ${kopStr} коп.`;
+    }
+
+    function formatShortKop(totalKop) {
+      const safe = Math.max(0, Math.round(totalKop));
+      const grn = Math.floor(safe / 100);
+      const kop = safe % 100;
+      if (kop === 0) return `${grn} грн`;
+      if (grn === 0) return `${kop} коп.`;
+      return `${grn} грн ${kop} коп.`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-sky-600 text-white border-sky-300',
+        success: 'bg-emerald-600 text-white border-emerald-300',
+        warn: 'bg-amber-500 text-slate-950 border-amber-200',
+        error: 'bg-rose-600 text-white border-rose-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto animate-pop border-2 ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl font-extrabold text-sm flex items-center gap-2.5`;
+      const icon = type === 'success' ? '🌟' : type === 'error' ? '💡' : type === 'warn' ? '✋' : '✨';
+      el.innerHTML = `<span class="text-lg">${icon}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    /* ==========================================================================
+       3. АВТОРСЬКІ SVG-ІЛЮСТРАЦІЇ 6 ВЕСЕЛИХ ПРОДАВЦІВ ТА ТОВАРІВ
+       ========================================================================== */
+    function getSellerSVG(sellerKey) {
+      const avatars = {
+        // 1) Пекар Тимофій
+        timofii: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <circle cx="60" cy="60" r="56" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+            <!-- Ковпак пекаря -->
+            <path d="M36 44 C30 22, 50 14, 60 22 C70 14, 90 22, 84 44 Z" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+            <rect x="38" y="40" width="44" height="10" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <!-- Обличчя -->
+            <circle cx="60" cy="64" r="22" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/>
+            <circle cx="52" cy="61" r="3" fill="#1e293b"/>
+            <circle cx="68" cy="61" r="3" fill="#1e293b"/>
+            <circle cx="47" cy="67" r="4" fill="#fda4af" opacity="0.6"/>
+            <circle cx="73" cy="67" r="4" fill="#fda4af" opacity="0.6"/>
+            <path d="M52 71 Q60 79 68 71" fill="none" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+            <!-- Фартух -->
+            <path d="M34 106 C36 88, 84 88, 86 106 Z" fill="#fb7185" stroke="#be123c" stroke-width="2.5"/>
+            <rect x="48" y="88" width="24" height="18" rx="4" fill="#ffffff" stroke="#be123c" stroke-width="2"/>
+          </svg>`,
+        // 2) Сова Оленка
+        olenka: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <circle cx="60" cy="60" r="56" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3"/>
+            <!-- Вушка сови -->
+            <path d="M34 38 L44 50 L32 54 Z" fill="#7c3aed"/>
+            <path d="M86 38 L76 50 L88 54 Z" fill="#7c3aed"/>
+            <!-- Тулуб-голова -->
+            <ellipse cx="60" cy="66" rx="28" ry="32" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2.5"/>
+            <ellipse cx="60" cy="74" rx="18" ry="20" fill="#ddd6fe"/>
+            <!-- Великі очі в окулярах -->
+            <circle cx="49" cy="56" r="10" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+            <circle cx="71" cy="56" r="10" fill="#ffffff" stroke="#4c1d95" stroke-width="2.5"/>
+            <circle cx="50" cy="56" r="4.5" fill="#1e293b"/>
+            <circle cx="70" cy="56" r="4.5" fill="#1e293b"/>
+            <line x1="59" y1="56" x2="61" y2="56" stroke="#4c1d95" stroke-width="2.5"/>
+            <!-- Дзьобик -->
+            <polygon points="56,64 64,64 60,72" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+          </svg>`,
+        // 3) Їжачок Грицько
+        grytsko: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <circle cx="60" cy="60" r="56" fill="#dcfce7" stroke="#22c55e" stroke-width="3"/>
+            <!-- Колючки -->
+            <path d="M26 62 L36 46 L44 54 L52 34 L62 48 L72 34 L80 52 L90 44 L94 64 Z" fill="#78350f" stroke="#451a03" stroke-width="2.5"/>
+            <!-- Мордочка -->
+            <ellipse cx="60" cy="70" rx="28" ry="20" fill="#fcd34d" stroke="#b45309" stroke-width="2.5"/>
+            <circle cx="49" cy="65" r="3.5" fill="#1e293b"/>
+            <circle cx="71" cy="65" r="3.5" fill="#1e293b"/>
+            <ellipse cx="60" cy="73" rx="6" ry="4.5" fill="#1e293b"/>
+            <path d="M53 79 Q60 85 67 79" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+        // 4) Ведмедик Барні
+        barni: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <circle cx="60" cy="60" r="56" fill="#ffedd5" stroke="#f97316" stroke-width="3"/>
+            <!-- Вушка -->
+            <circle cx="35" cy="38" r="11" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+            <circle cx="85" cy="38" r="11" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+            <circle cx="35" cy="38" r="5" fill="#fde68a"/>
+            <circle cx="85" cy="38" r="5" fill="#fde68a"/>
+            <!-- Голова -->
+            <circle cx="60" cy="64" r="27" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+            <ellipse cx="60" cy="71" rx="12" ry="9" fill="#fef3c7"/>
+            <circle cx="50" cy="58" r="3.5" fill="#1e293b"/>
+            <circle cx="70" cy="58" r="3.5" fill="#1e293b"/>
+            <ellipse cx="60" cy="68" rx="5" ry="3.5" fill="#451a03"/>
+            <!-- Метелик -->
+            <polygon points="46,96 60,91 46,86" fill="#ef4444"/>
+            <polygon points="74,96 60,91 74,86" fill="#ef4444"/>
+            <circle cx="60" cy="91" r="3.5" fill="#facc15"/>
+          </svg>`,
+        // 5) Білочка Руся
+        rusia: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <circle cx="60" cy="60" r="56" fill="#ffe4e6" stroke="#f43f5e" stroke-width="3"/>
+            <!-- Пухнастий хвостик -->
+            <path d="M82 84 C104 78, 106 44, 84 42 C76 42, 74 56, 80 66 Z" fill="#ea580c" stroke="#9a3412" stroke-width="2.5"/>
+            <!-- Голова та тулуб -->
+            <circle cx="56" cy="64" r="24" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+            <ellipse cx="56" cy="70" rx="14" ry="11" fill="#ffedd5"/>
+            <circle cx="48" cy="58" r="3.2" fill="#1e293b"/>
+            <circle cx="64" cy="58" r="3.2" fill="#1e293b"/>
+            <circle cx="56" cy="66" r="3.8" fill="#431407"/>
+            <path d="M50 73 Q56 78 62 73" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+        // 6) Лисеня Макс
+        maks: `
+          <svg viewBox="0 0 120 120" class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md">
+            <circle cx="60" cy="60" r="56" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+            <!-- Гострі вушка -->
+            <polygon points="34,54 38,24 54,44" fill="#ea580c" stroke="#7c2d12" stroke-width="2.5"/>
+            <polygon points="86,54 82,24 66,44" fill="#ea580c" stroke="#7c2d12" stroke-width="2.5"/>
+            <!-- Голова -->
+            <ellipse cx="60" cy="65" rx="28" ry="23" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>
+            <path d="M34 68 Q60 88 86 68 Q75 88 60 88 Q45 88 34 68 Z" fill="#ffffff"/>
+            <circle cx="49" cy="60" r="3.5" fill="#1e293b"/>
+            <circle cx="71" cy="60" r="3.5" fill="#1e293b"/>
+            <circle cx="60" cy="72" r="4.5" fill="#1e293b"/>
+            <!-- Спортивна пов'язка -->
+            <rect x="35" y="45" width="50" height="7" rx="3" fill="#0ea5e9"/>
+          </svg>`
+      };
+      return avatars[sellerKey] || avatars.timofii;
+    }
+
+    /* ==========================================================================
+       4. ДАНІ 6 ТЕМАТИЧНИХ МАГАЗИНІВ ТА ТОВАРІВ (ціни в копійках)
+       ========================================================================== */
+    const DEFAULT_SHOPS = [
+      {
+        id: 'sweet',
+        title: 'Солодка крамничка',
+        sellerName: 'Пекар Тимофій',
+        sellerKey: 'timofii',
+        badgeBg: 'bg-amber-100 text-amber-900 border-amber-300',
+        cardBg: 'from-amber-50 to-orange-50',
+        greeting: 'Привіт! Свіжа випічка та солодощі вже чекають на поличках!',
+        items: [
+          { id: 'sw-1', name: 'Круасан', emoji: '🥐', priceKop: 1250 },
+          { id: 'sw-2', name: 'Кекс', emoji: '🧁', priceKop: 975 },
+          { id: 'sw-3', name: 'Льодяник', emoji: '🍭', priceKop: 450 },
+          { id: 'sw-4', name: 'Шоколадка', emoji: '🍫', priceKop: 1825 },
+          { id: 'sw-5', name: 'Пончик', emoji: '🍩', priceKop: 1100 },
+          { id: 'sw-6', name: 'Сік', emoji: '🧃', priceKop: 850 }
+        ]
+      },
+      {
+        id: 'school',
+        title: 'Шкільний куточок',
+        sellerName: 'Сова Оленка',
+        sellerKey: 'olenka',
+        badgeBg: 'bg-purple-100 text-purple-900 border-purple-300',
+        cardBg: 'from-purple-50 to-indigo-50',
+        greeting: 'Мудрого дня! Підготуємо все найкраще для успішних уроків!',
+        items: [
+          { id: 'sc-1', name: 'Олівець', emoji: '✏️', priceKop: 350 },
+          { id: 'sc-2', name: 'Зошит', emoji: '📓', priceKop: 725 },
+          { id: 'sc-3', name: 'Лінійка', emoji: '📏', priceKop: 500 },
+          { id: 'sc-4', name: 'Гумка', emoji: '🧽', priceKop: 275 },
+          { id: 'sc-5', name: 'Фарби', emoji: '🎨', priceKop: 2450 },
+          { id: 'sc-6', name: 'Пенал', emoji: '🎒', priceKop: 3200 }
+        ]
+      },
+      {
+        id: 'fruit',
+        title: 'Фруктовий сад',
+        sellerName: 'Їжачок Грицько',
+        sellerKey: 'grytsko',
+        badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        cardBg: 'from-emerald-50 to-lime-50',
+        greeting: 'Хрум-хрум! Усі фрукти стиглі, соковиті та сповнені вітамінів!',
+        items: [
+          { id: 'fr-1', name: 'Яблуко', emoji: '🍎', priceKop: 625 },
+          { id: 'fr-2', name: 'Банан', emoji: '🍌', priceKop: 750 },
+          { id: 'fr-3', name: 'Полуниця', emoji: '🍓', priceKop: 1475 },
+          { id: 'fr-4', name: 'Груша', emoji: '🍐', priceKop: 820 },
+          { id: 'fr-5', name: 'Кавун', emoji: '🍉', priceKop: 2900 },
+          { id: 'fr-6', name: 'Апельсин', emoji: '🍊', priceKop: 950 }
+        ]
+      },
+      {
+        id: 'toys',
+        title: 'Світ іграшок',
+        sellerName: 'Ведмедик Барні',
+        sellerKey: 'barni',
+        badgeBg: 'bg-orange-100 text-orange-900 border-orange-300',
+        cardBg: 'from-orange-50 to-yellow-50',
+        greeting: 'Урр-ра! Обирай веселу іграшку для чудових пригод!',
+        items: [
+          { id: 'ty-1', name: "М'яч", emoji: '⚽', priceKop: 2250 },
+          { id: 'ty-2', name: 'Робот', emoji: '🤖', priceKop: 4500 },
+          { id: 'ty-3', name: 'Конструктор', emoji: '🧩', priceKop: 3675 },
+          { id: 'ty-4', name: 'Лялька', emoji: '🪆', priceKop: 2850 },
+          { id: 'ty-5', name: 'Машинка', emoji: '🚗', priceKop: 1925 },
+          { id: 'ty-6', name: 'Мильні бульбашки', emoji: '🫧', priceKop: 650 }
+        ]
+      },
+      {
+        id: 'books',
+        title: 'Книжкова хатинка',
+        sellerName: 'Білочка Руся',
+        sellerKey: 'rusia',
+        badgeBg: 'bg-rose-100 text-rose-900 border-rose-300',
+        cardBg: 'from-rose-50 to-pink-50',
+        greeting: 'Шурх-шурх! Кожна книжечка ховає чарівну історію!',
+        items: [
+          { id: 'bk-1', name: 'Казка', emoji: '📖', priceKop: 1950 },
+          { id: 'bk-2', name: 'Енциклопедія', emoji: '📘', priceKop: 4200 },
+          { id: 'bk-3', name: 'Розмальовка', emoji: '🖍️', priceKop: 1125 },
+          { id: 'bk-4', name: 'Комікс', emoji: '🦸', priceKop: 1680 },
+          { id: 'bk-5', name: 'Атлас', emoji: '🗺️', priceKop: 3150 },
+          { id: 'bk-6', name: 'Вірші', emoji: '📜', priceKop: 1400 }
+        ]
+      },
+      {
+        id: 'sport',
+        title: 'Спортивний майданчик',
+        sellerName: 'Лисеня Макс',
+        sellerKey: 'maks',
+        badgeBg: 'bg-sky-100 text-sky-900 border-sky-300',
+        cardBg: 'from-sky-50 to-cyan-50',
+        greeting: 'На старт, увага, руш! Збираємо спорядження для бадьорості!',
+        items: [
+          { id: 'sp-1', name: 'Скакалка', emoji: '🪢', priceKop: 980 },
+          { id: 'sp-2', name: 'Фрісбі', emoji: '🥏', priceKop: 1350 },
+          { id: 'sp-3', name: 'Ракетка', emoji: '🏓', priceKop: 2600 },
+          { id: 'sp-4', name: 'Пляшка для води', emoji: '🥤', priceKop: 1525 },
+          { id: 'sp-5', name: 'Кепка', emoji: '🧢', priceKop: 1750 },
+          { id: 'sp-6', name: 'Бадмінтон', emoji: '🏸', priceKop: 2100 }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       5. СТАН ДОДАТКУ (State)
+       ========================================================================== */
+    const appState = {
+      view: 'menu', // 'menu' | 'explain' | 'practice' | 'games' | 'shop' | 'quiz' | 'report'
+      student: {
+        name: 'Оленко',
+        grade: '3-А'
+      },
+      shops: JSON.parse(JSON.stringify(DEFAULT_SHOPS)),
+      teacherUnlocked: false,
+
+      // Стан магазину
+      activeShopId: 'sweet',
+      cart: {}, // { itemId: qty }
+      checkoutStage: 'shopping', // 'shopping' | 'payment' | 'receipt'
+      paymentMethod: 'cash', // 'cash' | 'card' | 'nfc'
+      cashInsertedKop: 0,
+      pinCovered: false,
+      pinCode: '',
+      nfcTapped: false,
+      lastReceipt: null,
+      receiptCheckAnswer: null, // 'yes' | 'no'
+
+      // Прогрес та бали
+      stats: {
+        purchasesCompleted: 0,
+        receiptsCheckedCorrect: 0,
+        practiceSolved: 0,
+        miniGamesWon: 0,
+        quizScore: 0,
+        quizTotal: 6,
+        quizCompleted: false
+      },
+
+      // Саморефлексія учня
+      reflection: {
+        mood: 'super', // 'super' | 'good' | 'hard'
+        difficulty: 'just_right', // 'easy' | 'just_right' | 'tricky'
+        bestPart: 'Рахувати решту і розраховуватися в магазині'
+      }
+    };
+
+    /* ==========================================================================
+       6. ГОЛОВНА НАВІГАЦІЯ ТА РЕНДЕРИНГ ЕКРАНІВ
+       ========================================================================== */
+    function navigateTo(viewName) {
+      SoundFX.click();
+      appState.view = viewName;
+      updateHeaderBadge();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHeaderBadge() {
+      const badge = document.getElementById('student-badge');
+      const info = document.getElementById('header-student-info');
+      if (appState.student.name) {
+        badge.classList.remove('hidden');
+        badge.classList.add('sm:flex');
+        info.textContent = `${appState.student.name} • ${appState.student.grade || '2–4 кл.'}`;
+      }
+    }
+
+    function renderApp() {
+      const root = document.getElementById('app-root');
+      updateHeaderBadge();
+
+      switch (appState.view) {
+        case 'menu':
+          root.innerHTML = renderMainMenu();
+          break;
+        case 'explain':
+          root.innerHTML = renderExplanations();
+          break;
+        case 'practice':
+          root.innerHTML = renderPractice();
+          initPracticeTasks();
+          break;
+        case 'games':
+          root.innerHTML = renderMiniGames();
+          initMiniGames();
+          break;
+        case 'shop':
+          root.innerHTML = renderShopScreen();
+          break;
+        case 'quiz':
+          root.innerHTML = renderQuizScreen();
+          break;
+        case 'report':
+          root.innerHTML = renderReportScreen();
+          break;
+        default:
+          root.innerHTML = renderMainMenu();
+      }
+    }
+
+    function renderBackToMenuBar(title, subtitle, emoji = '🧭') {
+      return `
+        <div class="mb-6 bg-white/90 rounded-3xl p-4 sm:p-5 border-2 border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-2xl">
+              ${emoji}
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-black text-slate-800">${title}</h1>
+              <p class="text-xs sm:text-sm font-bold text-slate-500">${subtitle}</p>
+            </div>
+          </div>
+          <button
+            onclick="navigateTo('menu')"
+            class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-extrabold px-4 py-2.5 rounded-2xl text-sm flex items-center gap-2"
+          >
+            <span>🏠</span>
+            <span>Головне меню</span>
+          </button>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       7. ГОЛОВНЕ МЕНЮ (профіль учня, 6 тем/продавців, картки всіх розділів)
+       ========================================================================== */
+    function renderMainMenu() {
+      const totalStars =
+        appState.stats.purchasesCompleted * 2 +
+        appState.stats.practiceSolved +
+        appState.stats.miniGamesWon * 2 +
+        appState.stats.quizScore;
+
+      return `
+        <div class="space-y-7 animate-pop">
+          <!-- Привітальний банер та картка учня -->
+          <section class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 rounded-3xl p-5 sm:p-7 text-white shadow-xl relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+              <div class="lg:col-span-7 space-y-3">
+                <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-xs px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold">
+                  <span>🇺🇦</span>
+                  <span>Урок інформатики • Фінансова грамотність для малят</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-black leading-tight">
+                  Вчимося рахувати гроші легко та весело, як у справжньому магазині!
+                </h1>
+                <p class="text-sm sm:text-base font-bold text-sky-50 max-w-2xl">
+                  Збирай покупки в кошик, переводь копійки в гривні, оплачуй готівкою, карткою з прикритим PIN-кодом або телефоном, перевіряй решту й чек!
+                </p>
+                <div class="pt-2 flex flex-wrap gap-3">
+                  <button
+                    onclick="openShopWith('sweet')"
+                    class="btn-3d bg-amber-300 hover:bg-amber-200 text-slate-950 font-black px-6 py-3.5 rounded-2xl shadow-lg text-sm sm:text-base flex items-center gap-2"
+                  >
+                    <span>🛒</span>
+                    <span>Швидкий старт у магазині</span>
+                  </button>
+                  <button
+                    onclick="navigateTo('explain')"
+                    class="btn-3d bg-white/15 hover:bg-white/25 text-white border-2 border-white/40 font-extrabold px-5 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2"
+                  >
+                    <span>💡</span>
+                    <span>Спочатку пояснення</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Картка введення імені та класу учня -->
+              <div class="lg:col-span-5 bg-white text-slate-800 rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-amber-200">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-black text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                    <span>🎒</span> Профіль учня
+                  </span>
+                  <span class="bg-amber-100 text-amber-900 font-black px-3 py-1 rounded-full text-xs sm:text-sm">
+                    ⭐ Зірочок: ${totalStars}
+                  </span>
+                </div>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-600 mb-1">Як тебе звати?</label>
+                    <input
+                      id="input-student-name"
+                      type="text"
+                      value="${escapeHtml(appState.student.name)}"
+                      oninput="saveStudentProfile()"
+                      placeholder="Впиши своє ім'я"
+                      class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-sky-200 bg-sky-50/50 font-extrabold text-slate-800 focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-600 mb-1">Обери клас (2–4 класи):</label>
+                    <div class="grid grid-cols-3 gap-2">
+                      ${['2-А', '3-А', '4-А'].map(gr => `
+                        <button
+                          type="button"
+                          onclick="setStudentGrade('${gr}')"
+                          class="btn-3d py-2 rounded-xl font-black text-xs sm:text-sm border-2 ${
+                            appState.student.grade === gr
+                              ? 'bg-sky-500 text-white border-sky-600 shadow-sm'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50'
+                          }"
+                        >
+                          ${gr} клас
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Основні навчальні розділи -->
+          <section>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-4 flex items-center gap-2">
+              <span>🧭</span> Обери навчальний розділ
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${menuCard(
+                'explain',
+                'Інтерактивні пояснення',
+                '100 коп. = 1 грн, решта, PIN-код під рукою та перевірка чека з підказками.',
+                '💡',
+                'from-amber-100 to-yellow-50 border-amber-300 text-amber-950'
+              )}
+              ${menuCard(
+                'practice',
+                'Практичні завдання',
+                'Тренуємо додавання копійок, переведення в гривні, решту з 1–100 грн і чеки.',
+                '✍️',
+                'from-emerald-100 to-teal-50 border-emerald-300 text-emerald-950'
+              )}
+              ${menuCard(
+                'games',
+                'Навчальні ігри',
+                'Веселі міні-ігри: «Склади 1 гривню» та «Дай точну решту» на швидкість!',
+                '🎮',
+                'from-purple-100 to-fuchsia-50 border-purple-300 text-purple-950'
+              )}
+              ${menuCard(
+                'shop',
+                'Справжній магазин і каса',
+                '6 магазинів, кошик, готівка 1–100 грн, картка з PIN-кодом, NFC та чек!',
+                '🏪',
+                'from-sky-100 to-cyan-50 border-sky-300 text-sky-950'
+              )}
+              ${menuCard(
+                'quiz',
+                'Тест для самоперевірки',
+                'Перевір себе у 6 запитаннях і дізнайся свій результат із поясненнями.',
+                '📝',
+                'from-rose-100 to-orange-50 border-rose-300 text-rose-950'
+              )}
+              ${menuCard(
+                'report',
+                'Звіт, рефлексія та PDF',
+                'Обери свій настрій, підбий підсумки й завантаж PDF для Google Класруму.',
+                '📄',
+                'from-indigo-100 to-blue-50 border-indigo-300 text-indigo-950'
+              )}
+            </div>
+          </section>
+
+          <!-- 6 яскравих тематичних магазинів і веселих продавців -->
+          <section>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+                <span>🛍️</span> 6 яскравих магазинів і веселих продавців
+              </h2>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-500">
+                Натисни на магазин, щоб завітати в гості!
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${appState.shops.map(shop => `
+                <div
+                  onclick="openShopWith('${shop.id}')"
+                  role="button"
+                  tabindex="0"
+                  onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openShopWith('${shop.id}');}"
+                  class="btn-3d cursor-pointer bg-gradient-to-br ${shop.cardBg} rounded-3xl p-4 sm:p-5 border-2 border-slate-200/90 hover:border-sky-400 shadow-sm hover:shadow-md flex flex-col justify-between gap-4"
+                >
+                  <div class="flex items-center gap-3.5">
+                    <div class="animate-float shrink-0">
+                      ${getSellerSVG(shop.sellerKey)}
+                    </div>
+                    <div>
+                      <span class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full border ${shop.badgeBg} mb-1">
+                        Продавець: ${shop.sellerName}
+                      </span>
+                      <h3 class="text-lg sm:text-xl font-black text-slate-800 leading-snug">
+                        ${shop.title}
+                      </h3>
+                      <p class="text-xs font-bold text-slate-600 mt-1 line-clamp-2">
+                        «${shop.greeting}»
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                    <div class="flex items-center gap-1 text-xl">
+                      ${shop.items.slice(0, 5).map(it => `<span>${it.emoji}</span>`).join('')}
+                    </div>
+                    <span class="bg-white text-slate-800 border-2 border-slate-200 font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl">
+                      Увійти →
+                    </span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function menuCard(targetView, title, desc, emoji, themeClasses) {
+      return `
+        <button
+          onclick="navigateTo('${targetView}')"
+          class="btn-3d text-left bg-gradient-to-br ${themeClasses} rounded-3xl p-5 border-2 shadow-sm hover:shadow-md flex flex-col justify-between gap-3 w-full"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-4xl bg-white/80 w-14 h-14 rounded-2xl flex items-center justify-center shadow-xs">
+              ${emoji}
+            </span>
+            <span class="bg-white/85 px-3 py-1 rounded-full text-xs font-black">
+              Відкрити →
+            </span>
+          </div>
+          <div>
+            <h3 class="text-lg font-black mb-1">${title}</h3>
+            <p class="text-xs sm:text-sm font-bold opacity-85 leading-relaxed">${desc}</p>
+          </div>
+        </button>
+      `;
+    }
+
+    function saveStudentProfile() {
+      const nameInput = document.getElementById('input-student-name');
+      if (nameInput) {
+        appState.student.name = nameInput.value.trim() || 'Учень';
+        updateHeaderBadge();
+      }
+    }
+
+    function setStudentGrade(grade) {
+      SoundFX.click();
+      appState.student.grade = grade;
+      renderApp();
+      showToast(`Обрано ${grade} клас!`, 'info');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /* ==========================================================================
+       8. ІНТЕРАКТИВНІ ПОЯСНЕННЯ (100 коп. = 1 грн, решта, PIN, чек)
+       ========================================================================== */
+    function renderExplanations() {
+      return `
+        <div class="space-y-6 animate-pop">
+          ${renderBackToMenuBar(
+            'Інтерактивні пояснення',
+            'Зрозумілі правила про гривні, копійки, решту, безпечний PIN-код і чек',
+            '💡'
+          )}
+
+          <!-- Картка 1: Інтерактивний конвертер 100 копійок = 1 гривня -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                <span>🪙</span> Правило 1: 100 копійок = 1 гривня!
+              </h2>
+              <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 rounded-full">
+                Натискай на монетки!
+              </span>
+            </div>
+            <p class="text-sm font-bold text-slate-600">
+              Коли копійок назбирається 100, вони перетворюються на <strong>1 цілу гривню</strong>! Додавай монетки та дивись, як змінюється сума.
+            </p>
+
+            <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div class="flex flex-wrap gap-2.5 justify-center">
+                ${[5, 10, 25, 50].map(c => `
+                  <button
+                    onclick="addExplainCoins(${c})"
+                    class="btn-3d coin-circle w-16 h-16 rounded-full font-black text-slate-900 text-sm flex flex-col items-center justify-center"
+                  >
+                    <span>+${c}</span>
+                    <span class="text-[10px]">коп.</span>
+                  </button>
+                `).join('')}
+                <button
+                  onclick="resetExplainCoins()"
+                  class="btn-3d bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-300 px-4 py-2 rounded-2xl font-extrabold text-xs"
+                >
+                  Очистити
+                </button>
+              </div>
+
+              <div class="text-center md:text-right bg-white px-5 py-3 rounded-2xl border-2 border-amber-300 min-w-[220px]">
+                <div class="text-xs font-extrabold text-slate-500">Усього монетами:</div>
+                <div id="explain-total-kop" class="text-lg font-black text-amber-700">0 коп.</div>
+                <div class="text-xs font-extrabold text-slate-500 mt-1">У гривнях і копійках:</div>
+                <div id="explain-converted-grn" class="text-2xl font-black text-emerald-600">0 грн 00 коп.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Картка 2: Як рахувати решту -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-sky-200 shadow-sm space-y-4">
+            <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+              <span>💵</span> Правило 2: Як порахувати решту?
+            </h2>
+            <p class="text-sm font-bold text-slate-600">
+              <strong>Решта = Скільки грошей ти дав продавцю − Вартість покупки.</strong><br/>
+              Наприклад, покупка коштує <strong>14 грн</strong>, а ти дав банкноту <strong>20 грн</strong>. Від 20 віднімаємо 14 — отримуємо <strong>6 грн</strong> решти! Або можна рахувати «додаванням до 20»: від 14 до 20 не вистачає 6 гривень.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-sky-50 rounded-2xl p-3.5 border border-sky-200">
+                <div class="text-xs font-extrabold text-sky-700">Дав банкноту</div>
+                <div class="text-2xl font-black text-slate-800 mt-1">50 грн</div>
+              </div>
+              <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200">
+                <div class="text-xs font-extrabold text-amber-700">Вартість товару</div>
+                <div class="text-2xl font-black text-slate-800 mt-1">32 грн 50 коп.</div>
+              </div>
+              <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200">
+                <div class="text-xs font-extrabold text-emerald-700">Твоя решта</div>
+                <div class="text-2xl font-black text-emerald-700 mt-1">17 грн 50 коп.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Картка 3 та 4: Безпечний PIN-код та перевірка чека -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-purple-200 shadow-sm space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl bg-purple-100 w-12 h-12 rounded-2xl flex items-center justify-center">✋</span>
+                <h2 class="text-lg font-black text-slate-800">Правило 3: Прикривай PIN-код рукою!</h2>
+              </div>
+              <p class="text-sm font-bold text-slate-600 leading-relaxed">
+                PIN-код — це твій секретний ключ до картки (4 цифри). Коли вводиш його на терміналі в магазині, обов'язково <strong>прикривай клавіатуру долонею або другою рукою</strong>, щоб ніхто поруч випадково не підглянув! Нікому не називай свій PIN.
+              </p>
+            </section>
+
+            <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-200 shadow-sm space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl bg-emerald-100 w-12 h-12 rounded-2xl flex items-center justify-center">🧾</span>
+                <h2 class="text-lg font-black text-slate-800">Правило 4: Завжди перевіряй чек!</h2>
+              </div>
+              <p class="text-sm font-bold text-slate-600 leading-relaxed">
+                У чеку написано, які товари ти купив, скільки коштує кожен, яка загальна сума та скільки решти тобі дали. Перевір чек одразу на касі — так ти переконаєшся, що все пораховано чесно й правильно!
+              </p>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    let explainCoinsKop = 0;
+    function addExplainCoins(kop) {
+      SoundFX.coin();
+      explainCoinsKop += kop;
+      const kopEl = document.getElementById('explain-total-kop');
+      const grnEl = document.getElementById('explain-converted-grn');
+      if (kopEl) kopEl.textContent = `${explainCoinsKop} коп.`;
+      if (grnEl) grnEl.textContent = formatKop(explainCoinsKop);
+      if (explainCoinsKop >= 100 && explainCoinsKop % 100 === 0) {
+        showToast(`Клас! ${explainCoinsKop} коп. = рівно ${explainCoinsKop / 100} грн!`, 'success');
+      }
+    }
+    function resetExplainCoins() {
+      SoundFX.click();
+      explainCoinsKop = 0;
+      const kopEl = document.getElementById('explain-total-kop');
+      const grnEl = document.getElementById('explain-converted-grn');
+      if (kopEl) kopEl.textContent = '0 коп.';
+      if (grnEl) grnEl.textContent = '0 грн 00 коп.';
+    }
+
+    /* ==========================================================================
+       9. ПРАКТИЧНІ ЗАВДАННЯ (копійки -> гривні, решта з 1–100 грн, чек)
+       ========================================================================== */
+    const practiceState = {
+      task1CoinsKop: 0,
+      task1TargetKop: 135, // 1 грн 35 коп.
+      task2TargetChangeKop: 1500, // 20 грн - 5 грн = 15 грн
+      task2SelectedKop: 0,
+      task2BillGiven: 2000,
+      task2ItemCost: 500,
+      task3Solved: false
+    };
+
+    function renderPractice() {
+      return `
+        <div class="space-y-6 animate-pop">
+          ${renderBackToMenuBar(
+            'Практичні завдання',
+            'Покрокові вправи з монетками, банкнотами 1–100 грн та перевіркою чека',
+            '✍️'
+          )}
+
+          <!-- Вправа 1: Переведи копійки в гривні та копійки -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg sm:text-xl font-black text-slate-800">
+                Завдання 1. Набери рівно <span id="p1-target-text" class="text-amber-600 underline">1 грн 35 коп.</span>
+              </h2>
+              <button
+                onclick="newPracticeTask1()"
+                class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs px-3.5 py-2 rounded-xl"
+              >
+                Нове завдання 🎲
+              </button>
+            </div>
+            <p class="text-sm font-bold text-slate-600">
+              Пам'ятай: 100 копійок — це 1 гривня. Натискай на монетки, щоб набрати потрібну суму!
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-amber-50 p-4 rounded-2xl border border-amber-200">
+              <div class="flex flex-wrap gap-2">
+                ${[5, 10, 25, 50, 100].map(val => `
+                  <button
+                    onclick="addP1Coin(${val})"
+                    class="btn-3d ${val === 100 ? 'bill-card px-4 py-3 rounded-2xl' : 'coin-circle w-14 h-14 rounded-full'} font-black text-slate-900 text-xs sm:text-sm flex flex-col items-center justify-center"
+                  >
+                    <span>+${val === 100 ? '1 грн' : val + ' коп.'}</span>
+                  </button>
+                `).join('')}
+                <button
+                  onclick="clearP1Coins()"
+                  class="btn-3d bg-white border-2 border-slate-300 text-slate-700 font-extrabold px-3 py-2 rounded-xl text-xs"
+                >
+                  Скинути
+                </button>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-extrabold text-slate-500">Ти набрав:</div>
+                <div id="p1-current-text" class="text-xl font-black text-slate-800">0 грн 00 коп.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Вправа 2: Порахуй решту при оплаті банкнотами 1-100 грн -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-lg sm:text-xl font-black text-slate-800" id="p2-question-title">
+                Завдання 2. Дай точну решту!
+              </h2>
+              <button
+                onclick="newPracticeTask2()"
+                class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-xs px-3.5 py-2 rounded-xl"
+              >
+                Інший приклад 🎲
+              </button>
+            </div>
+            <p id="p2-question-desc" class="text-sm font-bold text-slate-700 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200"></p>
+
+            <div class="space-y-3">
+              <div class="text-xs font-extrabold text-slate-500">Обери банкноти та монети для решти:</div>
+              <div class="flex flex-wrap gap-2">
+                ${[100, 50, 20, 10, 5, 2, 1].map(g => `
+                  <button
+                    onclick="addP2Money(${g * 100})"
+                    class="btn-3d bill-card px-3.5 py-2.5 rounded-xl font-black text-emerald-950 text-sm"
+                  >
+                    ${g} грн
+                  </button>
+                `).join('')}
+                ${[50, 25, 10].map(k => `
+                  <button
+                    onclick="addP2Money(${k})"
+                    class="btn-3d coin-circle w-12 h-12 rounded-full font-black text-slate-900 text-xs flex items-center justify-center"
+                  >
+                    ${k}к
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div class="text-base font-black text-slate-800">
+                  Обрана решта: <span id="p2-selected-text" class="text-emerald-700">0 грн 00 коп.</span>
+                </div>
+                <div class="flex gap-2">
+                  <button
+                    onclick="clearP2Money()"
+                    class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-4 py-2 rounded-xl text-sm"
+                  >
+                    Очистити
+                  </button>
+                  <button
+                    onclick="checkP2Change()"
+                    class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2 rounded-xl text-sm shadow-sm"
+                  >
+                    Перевірити решту ✓
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Вправа 3: Перевірка чека -->
+          <section class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-sky-200 shadow-sm space-y-4">
+            <h2 class="text-lg sm:text-xl font-black text-slate-800">
+              Завдання 3. Уважно перевір чек!
+            </h2>
+            <div class="bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4 max-w-md font-mono text-xs sm:text-sm space-y-1.5 text-slate-800">
+              <div class="text-center font-black border-b border-slate-300 pb-1">ЧЕК МАГАЗИНУ</div>
+              <div class="flex justify-between"><span>Пончик</span><span>11 грн 00 коп.</span></div>
+              <div class="flex justify-between"><span>Сік</span><span>8 грн 50 коп.</span></div>
+              <div class="flex justify-between font-bold border-t border-slate-300 pt-1"><span>Разом:</span><span>19 грн 50 коп.</span></div>
+              <div class="flex justify-between"><span>Дано готівкою:</span><span>20 грн 00 коп.</span></div>
+              <div class="flex justify-between text-rose-600 font-black"><span>Решта у чеку:</span><span>5 грн 50 коп.</span></div>
+            </div>
+            <p class="text-sm font-bold text-slate-700">
+              Чи вірно пораховано решту в чеку, якщо покупка коштує 19 грн 50 коп., а покупець дав 20 грн?
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button
+                onclick="checkP3Receipt(false)"
+                class="btn-3d bg-rose-500 hover:bg-rose-600 text-white font-black px-5 py-2.5 rounded-2xl text-sm shadow-sm"
+              >
+                Ні, помилка! Решта має бути 50 коп.
+              </button>
+              <button
+                onclick="checkP3Receipt(true)"
+                class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-extrabold px-5 py-2.5 rounded-2xl text-sm"
+              >
+                Так, усе правильно
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function initPracticeTasks() {
+      newPracticeTask1(true);
+      newPracticeTask2(true);
+    }
+
+    function newPracticeTask1(silent = false) {
+      const targets = [125, 135, 150, 210, 245, 320];
+      practiceState.task1TargetKop = targets[Math.floor(Math.random() * targets.length)];
+      practiceState.task1CoinsKop = 0;
+      const tEl = document.getElementById('p1-target-text');
+      const cEl = document.getElementById('p1-current-text');
+      if (tEl) tEl.textContent = formatKop(practiceState.task1TargetKop);
+      if (cEl) cEl.textContent = '0 грн 00 коп.';
+      if (!silent) SoundFX.click();
+    }
+
+    function addP1Coin(kop) {
+      practiceState.task1CoinsKop += kop;
+      const cEl = document.getElementById('p1-current-text');
+      if (cEl) cEl.textContent = formatKop(practiceState.task1CoinsKop);
+
+      if (practiceState.task1CoinsKop === practiceState.task1TargetKop) {
+        SoundFX.success();
+        appState.stats.practiceSolved += 1;
+        showToast(`Супер! Ти точно набрав ${formatKop(practiceState.task1TargetKop)}!`, 'success');
+        setTimeout(() => newPracticeTask1(true), 1200);
+      } else if (practiceState.task1CoinsKop > practiceState.task1TargetKop) {
+        SoundFX.error();
+        showToast('Трохи забагато! Натисни «Скинути» і спробуй ще раз.', 'warn');
+      } else {
+        SoundFX.coin();
+      }
+    }
+
+    function clearP1Coins() {
+      SoundFX.click();
+      practiceState.task1CoinsKop = 0;
+      const cEl = document.getElementById('p1-current-text');
+      if (cEl) cEl.textContent = '0 грн 00 коп.';
+    }
+
+    function newPracticeTask2(silent = false) {
+      const scenarios = [
+        { bill: 2000, cost: 1300 },
+        { bill: 5000, cost: 3400 },
+        { bill: 10000, cost: 7500 },
+        { bill: 2000, cost: 1450 },
+        { bill: 5000, cost: 4250 },
+        { bill: 1000, cost: 650 }
+      ];
+      const pick = scenarios[Math.floor(Math.random() * scenarios.length)];
+      practiceState.task2BillGiven = pick.bill;
+      practiceState.task2ItemCost = pick.cost;
+      practiceState.task2TargetChangeKop = pick.bill - pick.cost;
+      practiceState.task2SelectedKop = 0;
+
+      const descEl = document.getElementById('p2-question-desc');
+      const selEl = document.getElementById('p2-selected-text');
+      if (descEl) {
+        descEl.innerHTML = `Покупка коштує <strong>${formatKop(pick.cost)}</strong>. Покупець дав банкноту <strong>${formatShortKop(pick.bill)}</strong>. Яку решту потрібно віддати?`;
+      }
+      if (selEl) selEl.textContent = '0 грн 00 коп.';
+      if (!silent) SoundFX.click();
+    }
+
+    function addP2Money(kop) {
+      SoundFX.coin();
+      practiceState.task2SelectedKop += kop;
+      const selEl = document.getElementById('p2-selected-text');
+      if (selEl) selEl.textContent = formatKop(practiceState.task2SelectedKop);
+    }
+
+    function clearP2Money() {
+      SoundFX.click();
+      practiceState.task2SelectedKop = 0;
+      const selEl = document.getElementById('p2-selected-text');
+      if (selEl) selEl.textContent = '0 грн 00 коп.';
+    }
+
+    function checkP2Change() {
+      if (practiceState.task2SelectedKop === practiceState.task2TargetChangeKop) {
+        SoundFX.success();
+        appState.stats.practiceSolved += 1;
+        showToast(`Правильно! Решта становить ${formatKop(practiceState.task2TargetChangeKop)}!`, 'success');
+        setTimeout(() => newPracticeTask2(true), 1200);
+      } else {
+        SoundFX.error();
+        showToast(
+          `Поки що ${formatKop(practiceState.task2SelectedKop)}. Спробуй порахувати ще раз: ${formatShortKop(practiceState.task2BillGiven)} − ${formatKop(practiceState.task2ItemCost)}.`,
+          'error'
+        );
+      }
+    }
+
+    function checkP3Receipt(answeredYes) {
+      if (!answeredYes) {
+        SoundFX.success();
+        if (!practiceState.task3Solved) {
+          practiceState.task3Solved = true;
+          appState.stats.practiceSolved += 1;
+        }
+        showToast('Молодець! Уважний покупець! 20 грн − 19 грн 50 коп. = 50 коп., а не 5 грн 50 коп.', 'success');
+      } else {
+        SoundFX.error();
+        showToast('Уважніше! Від 20 грн віднімаємо 19 грн 50 коп. — залишається лише 50 копійок!', 'error');
+      }
+    }
+
+    /* ==========================================================================
+       10. НАВЧАЛЬНІ ІГРИ ("Склади 1 гривню" та "Дай точну решту")
+       ========================================================================== */
+    const miniGameState = {
+      hryvniaSum: 0,
+      hryvniaRounds: 0,
+      changeDueKop: 0,
+      changeGivenKop: 0,
+      changeRounds: 0
+    };
+
+    function renderMiniGames() {
+      return `
+        <div class="space-y-6 animate-pop">
+          ${renderBackToMenuBar(
+            'Навчальні ігри',
+            'Граємо та тренуємо уважність і швидкий рахунок грошей',
+            '🎮'
+          )}
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Міні-гра 1: Склади 1 гривню з копійок -->
+            <section class="bg-gradient-to-br from-amber-50 to-yellow-100 rounded-3xl p-5 sm:p-6 border-2 border-amber-300 shadow-sm flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="bg-amber-400 text-slate-950 font-black text-xs px-3 py-1 rounded-full">
+                    ГРА 1 • МОНЕТКИ
+                  </span>
+                  <span class="font-black text-xs text-amber-900">
+                    Раундів виграно: <span id="mg1-wins">${miniGameState.hryvniaRounds}</span>
+                  </span>
+                </div>
+                <h2 class="text-xl font-black text-slate-800">Склади рівно 1 гривню (100 коп.)!</h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-600">
+                  Обирай монетки так, щоб у скарбничці стало рівно <strong>100 копійок</strong>!
+                </p>
+              </div>
+
+              <div class="bg-white/90 rounded-2xl p-4 text-center border-2 border-amber-200">
+                <div class="text-xs font-extrabold text-slate-500">У скарбничці зараз:</div>
+                <div id="mg1-sum" class="text-3xl font-black text-amber-600 my-1">0 коп.</div>
+                <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                  <div id="mg1-bar" class="bg-amber-400 h-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5 justify-center">
+                ${[5, 10, 20, 25, 50].map(c => `
+                  <button
+                    onclick="mg1Add(${c})"
+                    class="btn-3d coin-circle w-14 h-14 rounded-full font-black text-slate-900 text-sm flex items-center justify-center"
+                  >
+                    +${c}к
+                  </button>
+                `).join('')}
+                <button
+                  onclick="mg1Reset()"
+                  class="btn-3d bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-300 px-3.5 py-2 rounded-2xl font-extrabold text-xs"
+                >
+                  ↺ Скинути
+                </button>
+              </div>
+            </section>
+
+            <!-- Міні-гра 2: Дай точну решту -->
+            <section class="bg-gradient-to-br from-purple-50 to-indigo-100 rounded-3xl p-5 sm:p-6 border-2 border-purple-300 shadow-sm flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="bg-purple-500 text-white font-black text-xs px-3 py-1 rounded-full">
+                    ГРА 2 • КАСИР
+                  </span>
+                  <span class="font-black text-xs text-purple-900">
+                    Раундів виграно: <span id="mg2-wins">${miniGameState.changeRounds}</span>
+                  </span>
+                </div>
+                <h2 class="text-xl font-black text-slate-800">Дай точну решту покупцю!</h2>
+                <p id="mg2-prompt" class="text-xs sm:text-sm font-bold text-slate-700"></p>
+              </div>
+
+              <div class="bg-white/90 rounded-2xl p-4 text-center border-2 border-purple-200">
+                <div class="text-xs font-extrabold text-slate-500">Ти віддаєш решту:</div>
+                <div id="mg2-given" class="text-2xl font-black text-purple-700 my-1">0 грн 00 коп.</div>
+                <div class="flex justify-center gap-2 mt-2">
+                  <button
+                    onclick="mg2Reset()"
+                    class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold px-3 py-1.5 rounded-xl text-xs"
+                  >
+                    Очистити
+                  </button>
+                  <button
+                    onclick="mg2NewRound()"
+                    class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-900 font-extrabold px-3 py-1.5 rounded-xl text-xs"
+                  >
+                    Новий покупець
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 justify-center">
+                ${[1, 2, 5, 10, 20, 50].map(g => `
+                  <button
+                    onclick="mg2Add(${g * 100})"
+                    class="btn-3d bill-card px-3 py-2 rounded-xl font-black text-emerald-950 text-xs sm:text-sm"
+                  >
+                    ${g} грн
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function initMiniGames() {
+      miniGameState.hryvniaSum = 0;
+      mg2NewRound(true);
+    }
+
+    function mg1Add(kop) {
+      miniGameState.hryvniaSum += kop;
+      updateMg1UI();
+      if (miniGameState.hryvniaSum === 100) {
+        SoundFX.win();
+        miniGameState.hryvniaRounds += 1;
+        appState.stats.miniGamesWon += 1;
+        document.getElementById('mg1-wins').textContent = miniGameState.hryvniaRounds;
+        showToast('Ура! 100 копійок = 1 гривня! Ти виграв раунд!', 'success');
+        setTimeout(() => {
+          miniGameState.hryvniaSum = 0;
+          updateMg1UI();
+        }, 1000);
+      } else if (miniGameState.hryvniaSum > 100) {
+        SoundFX.error();
+        showToast('Перевищили 100 коп.! Спробуй ще раз!', 'error');
+        miniGameState.hryvniaSum = 0;
+        updateMg1UI();
+      } else {
+        SoundFX.coin();
+      }
+    }
+
+    function mg1Reset() {
+      SoundFX.click();
+      miniGameState.hryvniaSum = 0;
+      updateMg1UI();
+    }
+
+    function updateMg1UI() {
+      const sumEl = document.getElementById('mg1-sum');
+      const barEl = document.getElementById('mg1-bar');
+      if (sumEl) sumEl.textContent = `${miniGameState.hryvniaSum} коп.`;
+      if (barEl) barEl.style.width = `${Math.min(100, miniGameState.hryvniaSum)}%`;
+    }
+
+    function mg2NewRound(silent = false) {
+      const cases = [
+        { paid: 2000, cost: 1200 }, // решта 8 грн
+        { paid: 5000, cost: 3500 }, // решта 15 грн
+        { paid: 2000, cost: 600 },  // решта 14 грн
+        { paid: 10000, cost: 7800 }, // решта 22 грн
+        { paid: 5000, cost: 2300 }  // решта 27 грн
+      ];
+      const chosen = cases[Math.floor(Math.random() * cases.length)];
+      miniGameState.changeDueKop = chosen.paid - chosen.cost;
+      miniGameState.changeGivenKop = 0;
+
+      const promptEl = document.getElementById('mg2-prompt');
+      const givenEl = document.getElementById('mg2-given');
+      if (promptEl) {
+        promptEl.innerHTML = `Покупець дав <strong>${formatShortKop(chosen.paid)}</strong> за покупку на <strong>${formatShortKop(chosen.cost)}</strong>. Склади решту банкнотами!`;
+      }
+      if (givenEl) givenEl.textContent = '0 грн 00 коп.';
+      if (!silent) SoundFX.click();
+    }
+
+    function mg2Add(kop) {
+      miniGameState.changeGivenKop += kop;
+      const givenEl = document.getElementById('mg2-given');
+      if (givenEl) givenEl.textContent = formatKop(miniGameState.changeGivenKop);
+
+      if (miniGameState.changeGivenKop === miniGameState.changeDueKop) {
+        SoundFX.win();
+        miniGameState.changeRounds += 1;
+        appState.stats.miniGamesWon += 1;
+        document.getElementById('mg2-wins').textContent = miniGameState.changeRounds;
+        showToast(`Чудово! Точна решта ${formatKop(miniGameState.changeDueKop)}!`, 'success');
+        setTimeout(() => mg2NewRound(true), 1100);
+      } else if (miniGameState.changeGivenKop > miniGameState.changeDueKop) {
+        SoundFX.error();
+        showToast('Забагато решти! Натисни «Очистити» і спробуй ще.', 'error');
+      } else {
+        SoundFX.coin();
+      }
+    }
+
+    function mg2Reset() {
+      SoundFX.click();
+      miniGameState.changeGivenKop = 0;
+      const givenEl = document.getElementById('mg2-given');
+      if (givenEl) givenEl.textContent = '0 грн 00 коп.';
+    }
+
+    /* ==========================================================================
+       11. СПРАВЖНІЙ МАГАЗИН ТА КАСОВА ЗОНА (готівка, картка+PIN, NFC, чек)
+       ========================================================================== */
+    function openShopWith(shopId) {
+      SoundFX.click();
+      appState.activeShopId = shopId;
+      appState.checkoutStage = 'shopping';
+      appState.cashInsertedKop = 0;
+      appState.pinCovered = false;
+      appState.pinCode = '';
+      appState.nfcTapped = false;
+      appState.receiptCheckAnswer = null;
+      appState.view = 'shop';
+      renderApp();
+    }
+
+    function getActiveShop() {
+      return appState.shops.find(s => s.id === appState.activeShopId) || appState.shops[0];
+    }
+
+    function getCartTotalKop() {
+      const shop = getActiveShop();
+      let sum = 0;
+      for (const item of shop.items) {
+        const qty = appState.cart[item.id] || 0;
+        sum += item.priceKop * qty;
+      }
+      return sum;
+    }
+
+    function getCartCount() {
+      return Object.values(appState.cart).reduce((acc, q) => acc + (q || 0), 0);
+    }
+
+    function addItemToCart(itemId) {
+      SoundFX.addToCart();
+      appState.cart[itemId] = (appState.cart[itemId] || 0) + 1;
+      renderApp();
+    }
+
+    function changeItemQty(itemId, delta) {
+      SoundFX.click();
+      const next = (appState.cart[itemId] || 0) + delta;
+      if (next <= 0) {
+        delete appState.cart[itemId];
+      } else {
+        appState.cart[itemId] = next;
+      }
+      renderApp();
+    }
+
+    function goToCheckout() {
+      if (getCartCount() === 0) {
+        SoundFX.error();
+        showToast('Спочатку поклади хоча б один товар у кошик!', 'warn');
+        return;
+      }
+      SoundFX.click();
+      appState.checkoutStage = 'payment';
+      appState.cashInsertedKop = 0;
+      appState.pinCovered = false;
+      appState.pinCode = '';
+      appState.nfcTapped = false;
+      renderApp();
+    }
+
+    function backToShopping() {
+      SoundFX.click();
+      appState.checkoutStage = 'shopping';
+      renderApp();
+    }
+
+    function renderShopScreen() {
+      const shop = getActiveShop();
+      const totalKop = getCartTotalKop();
+
+      return `
+        <div class="space-y-6 animate-pop">
+          ${renderBackToMenuBar(
+            shop.title,
+            `Продавець: ${shop.sellerName} • Обери тему магазину або переходь до оплати`,
+            '🏪'
+          )}
+
+          <!-- Перемикач усіх 6 тематичних магазинів -->
+          <div class="flex gap-2 overflow-x-auto pb-2">
+            ${appState.shops.map(s => `
+              <button
+                onclick="openShopWith('${s.id}')"
+                class="btn-3d shrink-0 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-black border-2 ${
+                  s.id === shop.id
+                    ? 'bg-sky-500 text-white border-sky-600 shadow-sm'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
+                }"
+              >
+                ${s.items[0].emoji} ${s.title}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Привітання продавця -->
+          <div class="bg-gradient-to-r ${shop.cardBg} rounded-3xl p-4 sm:p-5 border-2 border-slate-200 flex flex-col sm:flex-row items-center gap-4">
+            <div class="animate-float shrink-0">
+              ${getSellerSVG(shop.sellerKey)}
+            </div>
+            <div class="text-center sm:text-left space-y-1">
+              <span class="inline-block text-xs font-black px-3 py-0.5 rounded-full border ${shop.badgeBg}">
+                Продавець ${shop.sellerName}
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-800">${shop.title}</h2>
+              <p class="text-sm font-bold text-slate-700">«${shop.greeting}»</p>
+            </div>
+          </div>
+
+          ${
+            appState.checkoutStage === 'shopping'
+              ? renderShoppingStage(shop, totalKop)
+              : appState.checkoutStage === 'payment'
+              ? renderPaymentStage(shop, totalKop)
+              : renderReceiptStage(shop)
+          }
+        </div>
+      `;
+    }
+
+    function renderShoppingStage(shop, totalKop) {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Полички з товарами -->
+          <section class="lg:col-span-8 bg-white rounded-3xl p-4 sm:p-6 border-2 border-sky-100 shadow-sm">
+            <h3 class="text-lg sm:text-xl font-black text-slate-800 mb-4 flex items-center gap-2">
+              <span>🧺</span> Товари на поличках
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              ${shop.items.map(item => {
+                const qty = appState.cart[item.id] || 0;
+                return `
+                  <div class="bg-slate-50/90 hover:bg-amber-50/60 border-2 border-slate-200 hover:border-amber-300 rounded-3xl p-4 flex flex-col justify-between gap-3 transition-colors">
+                    <div class="text-center">
+                      <div class="text-5xl mb-2 select-none">${item.emoji}</div>
+                      <div class="font-black text-slate-800 text-base">${item.name}</div>
+                      <div class="mt-1.5 inline-block bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-3 py-1 rounded-full border border-amber-500">
+                        ${formatKop(item.priceKop)}
+                      </div>
+                    </div>
+
+                    ${
+                      qty === 0
+                        ? `
+                          <button
+                            onclick="addItemToCart('${item.id}')"
+                            class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-2.5 rounded-2xl text-sm shadow-sm"
+                          >
+                            + У кошик
+                          </button>
+                        `
+                        : `
+                          <div class="flex items-center justify-between bg-white border-2 border-emerald-400 rounded-2xl p-1">
+                            <button
+                              onclick="changeItemQty('${item.id}', -1)"
+                              class="btn-3d w-9 h-9 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-lg"
+                            >
+                              −
+                            </button>
+                            <span class="font-black text-slate-800 text-sm">${qty} шт.</span>
+                            <button
+                              onclick="changeItemQty('${item.id}', 1)"
+                              class="btn-3d w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-black text-lg"
+                            >
+                              +
+                            </button>
+                          </div>
+                        `
+                    }
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Кошик покупця -->
+          <aside class="lg:col-span-4 bg-white rounded-3xl p-4 sm:p-5 border-2 border-emerald-200 shadow-sm space-y-4 sticky top-20">
+            <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
+              <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                <span>🛒</span> Мій кошик
+              </h3>
+              <span class="bg-emerald-100 text-emerald-900 font-black text-xs px-3 py-1 rounded-full">
+                Товарів: ${getCartCount()}
+              </span>
+            </div>
+
+            ${
+              getCartCount() === 0
+                ? `
+                  <div class="text-center py-8 text-slate-400 font-bold text-sm">
+                    <div class="text-4xl mb-2">🛍️</div>
+                    Кошик ще порожній. Натисни «+ У кошик» біля будь-якого товару!
+                  </div>
+                `
+                : `
+                  <div class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                    ${shop.items.filter(i => appState.cart[i.id] > 0).map(item => {
+                      const q = appState.cart[item.id];
+                      return `
+                        <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-xs sm:text-sm">
+                          <div class="flex items-center gap-2">
+                            <span class="text-xl">${item.emoji}</span>
+                            <div>
+                              <div class="font-black text-slate-800">${item.name}</div>
+                              <div class="text-xs font-bold text-slate-500">${q} × ${formatKop(item.priceKop)}</div>
+                            </div>
+                          </div>
+                          <div class="font-black text-slate-800 whitespace-nowrap">
+                            ${formatKop(item.priceKop * q)}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `
+            }
+
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 space-y-1">
+              <div class="flex items-center justify-between text-xs font-extrabold text-amber-900">
+                <span>Разом у копійках:</span>
+                <span>${totalKop} коп.</span>
+              </div>
+              <div class="flex items-center justify-between text-base sm:text-lg font-black text-slate-900">
+                <span>До сплати:</span>
+                <span class="text-emerald-700">${formatKop(totalKop)}</span>
+              </div>
+            </div>
+
+            <button
+              onclick="goToCheckout()"
+              class="btn-3d w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-black py-3.5 rounded-2xl shadow-md text-base flex items-center justify-center gap-2"
+            >
+              <span>💳</span>
+              <span>Перейти до оплати</span>
+            </button>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderPaymentStage(shop, totalKop) {
+      const changeKop = Math.max(0, appState.cashInsertedKop - totalKop);
+      const enoughCash = appState.cashInsertedKop >= totalKop;
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-3xl border-2 border-sky-200">
+            <div class="flex items-center gap-3">
+              <button
+                onclick="backToShopping()"
+                class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold px-4 py-2 rounded-2xl text-sm"
+              >
+                ← Назад до покупок
+              </button>
+              <div class="font-black text-slate-800 text-base sm:text-lg">
+                Сума до сплати: <span class="text-emerald-700">${formatKop(totalKop)}</span>
+              </div>
+            </div>
+
+            <!-- Перемикач способу оплати -->
+            <div class="flex flex-wrap gap-2">
+              <button
+                onclick="setPaymentMethod('cash')"
+                class="btn-3d px-4 py-2 rounded-2xl font-black text-xs sm:text-sm border-2 ${
+                  appState.paymentMethod === 'cash'
+                    ? 'bg-emerald-500 text-white border-emerald-600'
+                    : 'bg-slate-50 text-slate-700 border-slate-200'
+                }"
+              >
+                💵 Готівкою
+              </button>
+              <button
+                onclick="setPaymentMethod('card')"
+                class="btn-3d px-4 py-2 rounded-2xl font-black text-xs sm:text-sm border-2 ${
+                  appState.paymentMethod === 'card'
+                    ? 'bg-purple-600 text-white border-purple-700'
+                    : 'bg-slate-50 text-slate-700 border-slate-200'
+                }"
+              >
+                💳 Карткою + PIN
+              </button>
+              <button
+                onclick="setPaymentMethod('nfc')"
+                class="btn-3d px-4 py-2 rounded-2xl font-black text-xs sm:text-sm border-2 ${
+                  appState.paymentMethod === 'nfc'
+                    ? 'bg-sky-500 text-white border-sky-600'
+                    : 'bg-slate-50 text-slate-700 border-slate-200'
+                }"
+              >
+                📱 Телефоном (NFC)
+              </button>
+            </div>
+          </div>
+
+          ${
+            appState.paymentMethod === 'cash'
+              ? `
+                <!-- ОПЛАТА ГОТІВКОЮ (банкноти 1, 2, 5, 10, 20, 50, 100 грн + монети) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-200 shadow-sm space-y-5">
+                  <h3 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                    <span>💵</span> Оплата готівкою: обери банкноти та монети
+                  </h3>
+
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-500 mb-2">Банкноти гривень (1–100 грн):</div>
+                    <div class="flex flex-wrap gap-2.5">
+                      ${[1, 2, 5, 10, 20, 50, 100].map(val => `
+                        <button
+                          onclick="insertCash(${val * 100})"
+                          class="btn-3d bill-card px-4 py-3 rounded-2xl font-black text-emerald-950 text-sm sm:text-base"
+                        >
+                          ${val} грн
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-500 mb-2">Монети копійок:</div>
+                    <div class="flex flex-wrap gap-2.5">
+                      ${[5, 10, 25, 50].map(c => `
+                        <button
+                          onclick="insertCash(${c})"
+                          class="btn-3d coin-circle w-14 h-14 rounded-full font-black text-slate-900 text-xs sm:text-sm flex items-center justify-center"
+                        >
+                          ${c} коп.
+                        </button>
+                      `).join('')}
+                      <button
+                        onclick="resetCash()"
+                        class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300 px-4 py-2 rounded-2xl font-extrabold text-xs"
+                      >
+                        Очистити гроші
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50/80 p-4 rounded-2xl border-2 border-emerald-200">
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-500">До сплати:</div>
+                      <div class="text-lg font-black text-slate-800">${formatKop(totalKop)}</div>
+                    </div>
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-500">Ти дав готівкою:</div>
+                      <div class="text-lg font-black text-sky-700">${formatKop(appState.cashInsertedKop)}</div>
+                    </div>
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-500">Решта для тебе:</div>
+                      <div class="text-lg font-black text-emerald-700">${enoughCash ? formatKop(changeKop) : 'Додай ще грошей'}</div>
+                    </div>
+                  </div>
+
+                  <button
+                    onclick="completeCashPayment(${totalKop}, ${changeKop})"
+                    class="btn-3d w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl shadow-md text-base"
+                  >
+                    ✓ Завершити оплату готівкою та отримати чек
+                  </button>
+                </div>
+              `
+              : appState.paymentMethod === 'card'
+              ? `
+                <!-- ОПЛАТА КАРТКОЮ З ПРИКРИТТЯМ PIN-КОДУ РУКОЮ -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-purple-200 shadow-sm space-y-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                      <span>💳</span> Оплата карткою на POS-терміналі
+                    </h3>
+                    <span class="bg-purple-100 text-purple-900 font-black text-xs px-3 py-1 rounded-full">
+                      Безпека PIN-коду
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <!-- Візуальна картка та кнопка "Прикрити PIN рукою" -->
+                    <div class="space-y-4">
+                      <div class="bg-gradient-to-br from-indigo-600 via-purple-600 to-fuchsia-600 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
+                        <div class="flex items-center justify-between text-xs font-extrabold opacity-90 mb-6">
+                          <span>КАРТКА ЮНОГО ПОКУПЦЯ</span>
+                          <span>CHIP ••••</span>
+                        </div>
+                        <div class="text-lg sm:text-xl font-black tracking-widest mb-4">
+                          5432 •••• •••• 2026
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-extrabold">
+                          <span>${escapeHtml(appState.student.name || 'УЧЕНЬ')}</span>
+                          <span>ДО СПЛАТИ: ${formatKop(totalKop)}</span>
+                        </div>
+                      </div>
+
+                      <button
+                        onclick="toggleCoverPin()"
+                        class="btn-3d w-full py-3.5 px-4 rounded-2xl font-black text-sm sm:text-base border-2 flex items-center justify-center gap-2 ${
+                          appState.pinCovered
+                            ? 'bg-emerald-500 text-white border-emerald-600 shadow-md animate-shield'
+                            : 'bg-amber-300 hover:bg-amber-400 text-slate-950 border-amber-500 animate-shield'
+                        }"
+                      >
+                        <span class="text-xl">✋</span>
+                        <span>${appState.pinCovered ? 'PIN-код прикрито рукою! Безпечно ✓' : 'Крок 1: Прикрити PIN-код рукою!'}</span>
+                      </button>
+                    </div>
+
+                    <!-- Клавіатура термінала для 4-значного PIN-коду -->
+                    <div class="bg-slate-900 text-white rounded-3xl p-5 space-y-4 relative">
+                      ${
+                        !appState.pinCovered
+                          ? `
+                            <div class="bg-amber-400/20 border border-amber-300 text-amber-200 rounded-2xl p-3 text-xs font-bold text-center">
+                              ⚠️ Спочатку натисни «Прикрити PIN-код рукою», щоб сторонні не підглядали!
+                            </div>
+                          `
+                          : `
+                            <div class="bg-emerald-500/20 border border-emerald-400 text-emerald-200 rounded-2xl p-2.5 text-xs font-bold text-center">
+                              🛡️ Долоня прикриває екран — тепер введи 4 цифри PIN-коду!
+                            </div>
+                          `
+                      }
+
+                      <div class="bg-slate-800 rounded-2xl py-3 px-4 text-center font-mono text-2xl tracking-[0.5em] text-emerald-300 border border-slate-700">
+                        ${'●'.repeat(appState.pinCode.length) || '••••'}
+                      </div>
+
+                      <div class="grid grid-cols-3 gap-2">
+                        ${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => `
+                          <button
+                            onclick="pressPinDigit('${d}')"
+                            class="btn-3d bg-slate-800 hover:bg-slate-700 py-3 rounded-xl font-black text-lg border border-slate-600"
+                          >
+                            ${d}
+                          </button>
+                        `).join('')}
+                        <button
+                          onclick="clearPinDigits()"
+                          class="btn-3d bg-rose-900/70 hover:bg-rose-800 py-3 rounded-xl font-black text-sm border border-rose-700"
+                        >
+                          Стерти
+                        </button>
+                        <button
+                          onclick="pressPinDigit('0')"
+                          class="btn-3d bg-slate-800 hover:bg-slate-700 py-3 rounded-xl font-black text-lg border border-slate-600"
+                        >
+                          0
+                        </button>
+                        <button
+                          onclick="submitCardPayment(${totalKop})"
+                          class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-slate-950 py-3 rounded-xl font-black text-sm"
+                        >
+                          OK ✓
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `
+              : `
+                <!-- ОПЛАТА ТЕЛЕФОНОМ (NFC) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-sky-200 shadow-sm text-center space-y-5">
+                  <h3 class="text-lg sm:text-xl font-black text-slate-800">
+                    📱 Безконтактна оплата телефоном (NFC)
+                  </h3>
+                  <p class="text-sm font-bold text-slate-600 max-w-lg mx-auto">
+                    Піднеси свій смартфон до безконтактного зчитувача термінала, щоб оплатити покупку на <strong>${formatKop(totalKop)}</strong>.
+                  </p>
+
+                  <div class="flex items-center justify-center gap-6 py-4">
+                    <div class="animate-nfc bg-slate-900 text-white w-24 h-36 rounded-3xl border-4 border-sky-400 flex flex-col items-center justify-center shadow-lg">
+                      <span class="text-3xl mb-1">📱</span>
+                      <span class="text-[11px] font-black text-sky-300">NFC PAY</span>
+                    </div>
+                    <div class="text-3xl text-sky-500 font-black">)))</div>
+                    <div class="bg-sky-50 border-4 border-sky-300 w-28 h-36 rounded-3xl flex flex-col items-center justify-center shadow-md">
+                      <span class="text-3xl mb-1">📟</span>
+                      <span class="text-xs font-black text-slate-700">ТЕРМІНАЛ</span>
+                      <span class="text-[11px] font-extrabold text-emerald-600 mt-1">${formatKop(totalKop)}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onclick="completeNfcPayment(${totalKop})"
+                    class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-black px-7 py-3.5 rounded-2xl shadow-md text-base"
+                  >
+                    📡 Піднести телефон до термінала та оплатити
+                  </button>
+                </div>
+              `
+          }
+        </div>
+      `;
+    }
+
+    function setPaymentMethod(method) {
+      SoundFX.click();
+      appState.paymentMethod = method;
+      renderApp();
+    }
+
+    function insertCash(kop) {
+      SoundFX.coin();
+      appState.cashInsertedKop += kop;
+      renderApp();
+    }
+
+    function resetCash() {
+      SoundFX.click();
+      appState.cashInsertedKop = 0;
+      renderApp();
+    }
+
+    function completeCashPayment(totalKop, changeKop) {
+      if (appState.cashInsertedKop < totalKop) {
+        SoundFX.error();
+        showToast('Внесеної готівки ще не вистачає! Додай банкноти або монети.', 'error');
+        return;
+      }
+      finalizeReceipt(totalKop, 'Готівка', appState.cashInsertedKop, changeKop);
+    }
+
+    function toggleCoverPin() {
+      SoundFX.click();
+      appState.pinCovered = !appState.pinCovered;
+      renderApp();
+      if (appState.pinCovered) {
+        showToast('Чудово! PIN-код надійно прикрито рукою!', 'success');
+      }
+    }
+
+    function pressPinDigit(digit) {
+      if (!appState.pinCovered) {
+        SoundFX.error();
+        showToast('Спочатку натисни «Прикрити PIN-код рукою»!', 'warn');
+        return;
+      }
+      if (appState.pinCode.length < 4) {
+        SoundFX.click();
+        appState.pinCode += digit;
+        renderApp();
+      }
+    }
+
+    function clearPinDigits() {
+      SoundFX.click();
+      appState.pinCode = '';
+      renderApp();
+    }
+
+    function submitCardPayment(totalKop) {
+      if (!appState.pinCovered) {
+        SoundFX.error();
+        showToast('Не забудь спочатку прикрити PIN-код рукою!', 'warn');
+        return;
+      }
+      if (appState.pinCode.length < 4) {
+        SoundFX.error();
+        showToast('Введи всі 4 цифри PIN-коду!', 'error');
+        return;
+      }
+      finalizeReceipt(totalKop, 'Картка (PIN прикрито)', totalKop, 0);
+    }
+
+    function completeNfcPayment(totalKop) {
+      finalizeReceipt(totalKop, 'Телефон (NFC)', totalKop, 0);
+    }
+
+    function finalizeReceipt(totalKop, methodLabel, paidKop, changeKop) {
+      SoundFX.checkout();
+      const shop = getActiveShop();
+      const lines = shop.items
+        .filter(i => appState.cart[i.id] > 0)
+        .map(i => ({
+          name: i.name,
+          emoji: i.emoji,
+          qty: appState.cart[i.id],
+          lineTotalKop: i.priceKop * appState.cart[i.id]
+        }));
+
+      appState.lastReceipt = {
+        shopTitle: shop.title,
+        sellerName: shop.sellerName,
+        lines,
+        totalKop,
+        methodLabel,
+        paidKop,
+        changeKop
+      };
+
+      appState.cart = {};
+      appState.receiptCheckAnswer = null;
+      appState.checkoutStage = 'receipt';
+      appState.stats.purchasesCompleted += 1;
+      renderApp();
+      showToast('Оплата пройшла успішно! Перевір свій чек!', 'success');
+    }
+
+    function renderReceiptStage(shop) {
+      const r = appState.lastReceipt;
+      if (!r) return '';
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Деталізований чек -->
+          <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200 shadow-md font-mono text-xs sm:text-sm space-y-3">
+            <div class="text-center border-b-2 border-dashed border-slate-300 pb-3">
+              <div class="text-lg font-black text-slate-900">🧾 ФІСКАЛЬНИЙ ЧЕК</div>
+              <div class="text-xs font-bold text-slate-500">${r.shopTitle} • ${r.sellerName}</div>
+              <div class="text-xs font-bold text-slate-500">Покупець: ${escapeHtml(appState.student.name || 'Учень')} (${escapeHtml(appState.student.grade)})</div>
+            </div>
+
+            <div class="space-y-2 border-b-2 border-dashed border-slate-300 pb-3">
+              ${r.lines.map(l => `
+                <div class="flex items-center justify-between gap-2">
+                  <span>${l.emoji} ${l.name} × ${l.qty}</span>
+                  <span class="font-black">${formatKop(l.lineTotalKop)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between font-black text-base text-slate-900">
+                <span>РАЗОМ:</span>
+                <span>${formatKop(r.totalKop)}</span>
+              </div>
+              <div class="flex justify-between text-slate-700">
+                <span>Спосіб оплати:</span>
+                <span class="font-bold">${r.methodLabel}</span>
+              </div>
+              <div class="flex justify-between text-slate-700">
+                <span>Внесено:</span>
+                <span class="font-bold">${formatKop(r.paidKop)}</span>
+              </div>
+              <div class="flex justify-between text-emerald-700 font-black text-sm sm:text-base pt-1 border-t border-slate-200">
+                <span>РЕШТА:</span>
+                <span>${formatKop(r.changeKop)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Міні-завдання "Перевір чек" -->
+          <div class="lg:col-span-6 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-5 sm:p-6 border-2 border-emerald-300 space-y-4">
+            <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+              <span>🔍</span> Перевір чек уважно!
+            </h3>
+            <p class="text-sm font-bold text-slate-700 leading-relaxed">
+              Звір суму товарів (<strong>${formatKop(r.totalKop)}</strong>), внесених грошей (<strong>${formatKop(r.paidKop)}</strong>) і решти (<strong>${formatKop(r.changeKop)}</strong>). Чи все в чеку пораховано правильно?
+            </p>
+
+            <div class="flex flex-wrap gap-3">
+              <button
+                onclick="verifyReceiptCheck(true)"
+                class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-3 rounded-2xl text-sm shadow-sm"
+              >
+                ✓ Так, усе вірно!
+              </button>
+              <button
+                onclick="verifyReceiptCheck(false)"
+                class="btn-3d bg-rose-500 hover:bg-rose-600 text-white font-black px-5 py-3 rounded-2xl text-sm shadow-sm"
+              >
+                ✕ Ні, є помилка
+              </button>
+            </div>
+
+            ${
+              appState.receiptCheckAnswer === 'checked'
+                ? `
+                  <div class="bg-white border-2 border-emerald-400 rounded-2xl p-4 text-sm font-extrabold text-emerald-800">
+                    🌟 Чудово! Чек перевірено, усе збігається! Ти справжній фінансовий експерт!
+                  </div>
+                `
+                : ''
+            }
+
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button
+                onclick="openShopWith('${shop.id}')"
+                class="btn-3d bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-black px-4 py-2.5 rounded-2xl text-sm"
+              >
+                🛒 Купити ще щось
+              </button>
+              <button
+                onclick="navigateTo('report')"
+                class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-black px-4 py-2.5 rounded-2xl text-sm"
+              >
+                📄 До звіту та PDF →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function verifyReceiptCheck(isCorrect) {
+      if (isCorrect) {
+        SoundFX.success();
+        if (appState.receiptCheckAnswer !== 'checked') {
+          appState.receiptCheckAnswer = 'checked';
+          appState.stats.receiptsCheckedCorrect += 1;
+        }
+        renderApp();
+        showToast('Відмінно! Чек перевірено правильно!', 'success');
+      } else {
+        SoundFX.error();
+        showToast('Перевір ще раз: у цьому чеку сума і решта пораховані вірно!', 'warn');
+      }
+    }
+
+    /* ==========================================================================
+       12. ТЕСТ ДЛЯ САМОПЕРЕВІРКИ (6 запитань з миттєвим поясненням)
+       ========================================================================== */
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Скільки копійок міститься в 1 гривні?',
+        options: ['10 копійок', '50 копійок', '100 копійок'],
+        correct: 2,
+        explain: '1 гривня дорівнює 100 копійкам.'
+      },
+      {
+        q: 'Як правильно перевести 135 копійок у гривні та копійки?',
+        options: ['1 грн 35 коп.', '13 грн 5 коп.', '10 грн 35 коп.'],
+        correct: 0,
+        explain: '100 коп. — це 1 грн, і ще залишається 35 коп. Разом: 1 грн 35 коп.'
+      },
+      {
+        q: 'Покупка коштує 15 грн, а ти дав банкноту 20 грн. Яка решта?',
+        options: ['10 грн', '5 грн', '35 грн'],
+        correct: 1,
+        explain: '20 грн − 15 грн = 5 грн решти.'
+      },
+      {
+        q: 'Що потрібно зробити перед введенням PIN-коду на терміналі?',
+        options: ['Прикрити PIN-код рукою', 'Гучно назвати його вголос', 'Записати на картці'],
+        correct: 0,
+        explain: 'Завжди прикривай PIN-код долонею або рукою, щоб сторонні не підглядали.'
+      },
+      {
+        q: 'Навіщо перевіряти чек після покупки?',
+        options: ['Щоб зробити літачок', 'Щоб переконатися у правильності цін, суми та решти', 'Чек перевіряти не потрібно'],
+        correct: 1,
+        explain: 'У чеку видно всі товари, суму й решту — перевірка допомагає уникнути помилок.'
+      },
+      {
+        q: 'Які банкноти гривень є у нашому магазині для оплати готівкою?',
+        options: ['Тільки 1 грн та 5 грн', '1, 2, 5, 10, 20, 50 та 100 гривень', 'Лише монети по 50 копійок'],
+        correct: 1,
+        explain: 'У нас можна обирати банкноти 1, 2, 5, 10, 20, 50 та 100 гривень і монетки!'
+      }
+    ];
+
+    const quizAnswers = {};
+
+    function renderQuizScreen() {
+      const answeredCount = Object.keys(quizAnswers).length;
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        if (quizAnswers[idx] === item.correct) score += 1;
+      });
+      appState.stats.quizScore = score;
+      appState.stats.quizTotal = QUIZ_QUESTIONS.length;
+      if (answeredCount === QUIZ_QUESTIONS.length) {
+        appState.stats.quizCompleted = true;
+      }
+
+      return `
+        <div class="space-y-6 animate-pop">
+          ${renderBackToMenuBar(
+            'Тест для самоперевірки',
+            'Перевір свої знання з фінансової грамотності та отримай підказки',
+            '📝'
+          )}
+
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-rose-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="font-black text-slate-800 text-base sm:text-lg">
+              Відповідей: ${answeredCount} із ${QUIZ_QUESTIONS.length} • Балів: <span class="text-rose-600">${score} / ${QUIZ_QUESTIONS.length}</span>
+            </div>
+            <button
+              onclick="resetQuiz()"
+              class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-900 font-extrabold px-4 py-2 rounded-2xl text-xs sm:text-sm"
+            >
+              ↺ Пройти тест заново
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${QUIZ_QUESTIONS.map((item, qIdx) => {
+              const userPick = quizAnswers[qIdx];
+              const isAnswered = userPick !== undefined;
+              const isRight = userPick === item.correct;
+
+              return `
+                <section class="bg-white rounded-3xl p-5 border-2 ${
+                  !isAnswered ? 'border-slate-200' : isRight ? 'border-emerald-300' : 'border-rose-300'
+                } shadow-sm space-y-3">
+                  <h3 class="text-base sm:text-lg font-black text-slate-800">
+                    ${qIdx + 1}. ${item.q}
+                  </h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    ${item.options.map((opt, oIdx) => {
+                      let btnStyle = 'bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200';
+                      if (isAnswered) {
+                        if (oIdx === item.correct) {
+                          btnStyle = 'bg-emerald-500 text-white border-emerald-600';
+                        } else if (oIdx === userPick) {
+                          btnStyle = 'bg-rose-500 text-white border-rose-600';
+                        }
+                      }
+                      return `
+                        <button
+                          onclick="selectQuizOption(${qIdx}, ${oIdx})"
+                          class="btn-3d text-left px-4 py-3 rounded-2xl border-2 font-extrabold text-xs sm:text-sm ${btnStyle}"
+                        >
+                          ${opt}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  ${
+                    isAnswered
+                      ? `
+                        <div class="rounded-2xl p-3 text-xs sm:text-sm font-bold ${
+                          isRight ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-950'
+                        }">
+                          ${isRight ? '✅ Правильно!' : '💡 Підказка:'} ${item.explain}
+                        </div>
+                      `
+                      : ''
+                  }
+                </section>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuizOption(qIdx, oIdx) {
+      quizAnswers[qIdx] = oIdx;
+      const right = QUIZ_QUESTIONS[qIdx].correct === oIdx;
+      if (right) {
+        SoundFX.success();
+        showToast('Правильна відповідь!', 'success');
+      } else {
+        SoundFX.error();
+        showToast('Спробуй згадати правило з пояснень!', 'warn');
+      }
+      renderApp();
+    }
+
+    function resetQuiz() {
+      SoundFX.click();
+      Object.keys(quizAnswers).forEach(k => delete quizAnswers[k]);
+      appState.stats.quizScore = 0;
+      appState.stats.quizCompleted = false;
+      renderApp();
+    }
+
+    /* ==========================================================================
+       13. ПІДСУМКОВИЙ ЗВІТ УЧНЯ, САМОРЕФЛЕКСІЯ ТА ГЕНЕРАЦІЯ ВАЛІДНОГО PDF
+       ========================================================================== */
+    function renderReportScreen() {
+      const s = appState.stats;
+      const r = appState.reflection;
+
+      const moods = [
+        { key: 'super', emoji: '🤩', label: 'Супер, дуже сподобалось!' },
+        { key: 'good', emoji: '😊', label: 'Добре, усе зрозуміло' },
+        { key: 'hard', emoji: '🤔', label: 'Дещо було складнувато' }
+      ];
+
+      const diffs = [
+        { key: 'easy', label: 'Легко' },
+        { key: 'just_right', label: 'У самий раз' },
+        { key: 'tricky', label: 'Треба ще потренуватися' }
+      ];
+
+      return `
+        <div class="space-y-6 animate-pop">
+          ${renderBackToMenuBar(
+            'Підсумковий звіт та саморефлексія',
+            'Поділися своїми враженнями й завантаж PDF-звіт для Google Класруму',
+            '📄'
+          )}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Саморефлексія учня -->
+            <section class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border-2 border-indigo-200 shadow-sm space-y-5">
+              <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                <span>🌈</span> Моя саморефлексія
+              </h2>
+
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-700 mb-2">1. Який у тебе настрій після занять?</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  ${moods.map(m => `
+                    <button
+                      onclick="setReflectionMood('${m.key}')"
+                      class="btn-3d p-3 rounded-2xl border-2 text-center flex flex-col items-center gap-1 ${
+                        r.mood === m.key
+                          ? 'bg-indigo-500 text-white border-indigo-600 shadow-sm'
+                          : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50'
+                      }"
+                    >
+                      <span class="text-2xl">${m.emoji}</span>
+                      <span class="text-xs font-black">${m.label}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-slate-700 mb-2">2. Наскільки складними були завдання?</div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${diffs.map(d => `
+                    <button
+                      onclick="setReflectionDifficulty('${d.key}')"
+                      class="btn-3d py-2.5 px-3 rounded-2xl border-2 font-black text-xs ${
+                        r.difficulty === d.key
+                          ? 'bg-sky-500 text-white border-sky-600'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50'
+                      }"
+                    >
+                      ${d.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">
+                  3. Що вдалося найкраще або що сподобалось найбільше?
+                </label>
+                <textarea
+                  id="reflection-best-part"
+                  rows="3"
+                  oninput="saveReflectionBestPart()"
+                  class="w-full rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 p-3 text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500"
+                  placeholder="Напиши свої думки..."
+                >${escapeHtml(r.bestPart)}</textarea>
+              </div>
+            </section>
+
+            <!-- Таблиця успіхів та завантаження PDF для Класруму -->
+            <section class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border-2 border-emerald-200 shadow-sm flex flex-col justify-between gap-5">
+              <div class="space-y-4">
+                <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+                  <span>🏆</span> Підсумковий звіт учня
+                </h2>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-sm font-bold">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Учень / учениця:</span>
+                    <span class="font-black text-slate-800">${escapeHtml(appState.student.name || 'Учень')}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Клас:</span>
+                    <span class="font-black text-slate-800">${escapeHtml(appState.student.grade || '2–4 кл.')}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Успішних покупок у магазині:</span>
+                    <span class="font-black text-emerald-700">${s.purchasesCompleted}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Перевірено чеків:</span>
+                    <span class="font-black text-emerald-700">${s.receiptsCheckedCorrect}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Виконано практичних вправ:</span>
+                    <span class="font-black text-sky-700">${s.practiceSolved}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Виграно раундів у міні-іграх:</span>
+                    <span class="font-black text-purple-700">${s.miniGamesWon}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Результат тесту:</span>
+                    <span class="font-black text-rose-600">${s.quizScore} / ${s.quizTotal}</span>
+                  </div>
+                </div>
+
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 text-xs font-bold text-sky-900 leading-relaxed">
+                  <strong>Як додати у Google Класрум:</strong> Натисни кнопку нижче, щоб завантажити файл <strong>.pdf</strong> на пристрій, а потім у завданні в Класрумі натисни <em>«+ Додати або створити» → «Файл»</em> і обери завантажений PDF!
+                </div>
+              </div>
+
+              <button
+                onclick="downloadStudentReportPDF()"
+                class="btn-3d w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black py-4 px-5 rounded-2xl shadow-lg text-sm sm:text-base flex items-center justify-center gap-2"
+              >
+                <span>📥</span>
+                <span>Завантажити звіт у PDF</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function setReflectionMood(mood) {
+      SoundFX.click();
+      appState.reflection.mood = mood;
+      renderApp();
+    }
+
+    function setReflectionDifficulty(diff) {
+      SoundFX.click();
+      appState.reflection.difficulty = diff;
+      renderApp();
+    }
+
+    function saveReflectionBestPart() {
+      const ta = document.getElementById('reflection-best-part');
+      if (ta) appState.reflection.bestPart = ta.value;
+    }
+
+    /* ==========================================================================
+       ГЕНЕРАЦІЯ ВАЛІДНОГО PDF-ФАЙЛУ БЕЗПОСЕРЕДНЬО В БРАУЗЕРІ (без залежностей)
+       ========================================================================== */
+    function transliterateToPdfAscii(text) {
+      // Стандартні Type1 шрифти у базовому PDF підтримують WinAnsi/ASCII; транслітеруємо кирилицю чисто та читабельно
+      const map = {
+        'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'H', 'Ґ': 'G', 'Д': 'D', 'Е': 'E', 'Є': 'Ye',
+        'Ж': 'Zh', 'З': 'Z', 'И': 'Y', 'І': 'I', 'Ї': 'Yi', 'Й': 'Y', 'К': 'K', 'Л': 'L',
+        'М': 'M', 'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'У': 'U',
+        'Ф': 'F', 'Х': 'Kh', 'Ц': 'Ts', 'Ч': 'Ch', 'Ш': 'Sh', 'Щ': 'Shch', 'Ь': '',
+        'Ю': 'Yu', 'Я': 'Ya',
+        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e', 'є': 'ye',
+        'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'yi', 'й': 'y', 'к': 'k', 'л': 'l',
+        'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+        'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch', 'ь': '',
+        'ю': 'yu', 'я': 'ya', '’': "'", '‘': "'", '—': '-', '–': '-'
+      };
+      return String(text || '')
+        .split('')
+        .map(ch => (map[ch] !== undefined ? map[ch] : ch))
+        .join('')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    function buildSimplePdfBlob(lines) {
+      const contentLines = [
+        'BT',
+        '/F1 18 Tf',
+        '50 760 Td',
+        `(${transliterateToPdfAscii('Zvit uchnia: Finansova hramotnist dlia malait')}) Tj`,
+        '/F1 12 Tf',
+        '0 -28 Td'
+      ];
+
+      lines.forEach(line => {
+        contentLines.push(`(${transliterateToPdfAscii(line)}) Tj`);
+        contentLines.push('0 -20 Td');
+      });
+
+      contentLines.push('ET');
+      const streamData = contentLines.join('\n');
+
+      const objects = [];
+      objects.push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+      objects.push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+      objects.push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n');
+      objects.push(`4 0 obj\n<< /Length ${streamData.length} >>\nstream\n${streamData}\nendstream\nendobj\n`);
+      objects.push('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (const obj of objects) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    function downloadStudentReportPDF() {
+      try {
+        SoundFX.win();
+        const s = appState.stats;
+        const r = appState.reflection;
+        const today = new Date().toLocaleDateString('uk-UA');
+
+        const moodMap = {
+          super: 'Super, duzhe spodobalos!',
+          good: 'Dobre, use zrozumilo',
+          hard: 'Desho bulo skladnuvato'
+        };
+        const diffMap = {
+          easy: 'Lehko',
+          just_right: 'U samyi raz',
+          tricky: 'Treba shche potrenuvatysia'
+        };
+
+        const reportLines = [
+          `Data: ${today}`,
+          `Uchen / uchenytsia: ${appState.student.name || 'Uchen'}`,
+          `Klas: ${appState.student.grade || '2-4 kl.'}`,
+          `--------------------------------------------------`,
+          `Pokupok u magazyni: ${s.purchasesCompleted}`,
+          `Perevireno chekiv: ${s.receiptsCheckedCorrect}`,
+          `Praktychnykh vprav vykonano: ${s.practiceSolved}`,
+          `Vyhrano raundiv u mini-ihrakh: ${s.miniGamesWon}`,
+          `Test dlia samoperevirky: ${s.quizScore} / ${s.quizTotal}`,
+          `--------------------------------------------------`,
+          `Samorefleksiia:`,
+          `Nastrii: ${moodMap[r.mood] || r.mood}`,
+          `Skladnist: ${diffMap[r.difficulty] || r.difficulty}`,
+          `Shcho vdalo sia naykrashche: ${r.bestPart || '-'}`
+        ];
+
+        const blob = buildSimplePdfBlob(reportLines);
+        const url = URL.createObjectURL(blob);
+        const safeName = (appState.student.name || 'Uchen').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Zvit_Finansova_Hramotnist_${safeName}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+        showToast('PDF-звіт завантажено! Тепер його можна прикріпити до Google Класруму.', 'success');
+      } catch (err) {
+        SoundFX.error();
+        showToast('Не вдалося сформувати PDF. Спробуйте ще раз.', 'error');
+      }
+    }
+
+    /* ==========================================================================
+       14. РЕЖИМ ВЧИТЕЛЯ (зміна цін товарів у 6 магазинах та скидання)
+       ========================================================================== */
+    function openTeacherModal() {
+      SoundFX.click();
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      syncTeacherModalVisibility();
+    }
+
+    function closeTeacherModal() {
+      SoundFX.click();
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderApp();
+    }
+
+    function verifyTeacherPin() {
+      const input = document.getElementById('teacher-pin-input');
+      if (input && input.value.trim() === '1234') {
+        unlockTeacherDirect();
+      } else {
+        SoundFX.error();
+        showToast('Невірний код. Введіть 1234 або натисніть «Швидкий вхід вчителя».', 'error');
+      }
+    }
+
+    function unlockTeacherDirect() {
+      SoundFX.success();
+      appState.teacherUnlocked = true;
+      syncTeacherModalVisibility();
+    }
+
+    function syncTeacherModalVisibility() {
+      const authBox = document.getElementById('teacher-auth-box');
+      const panelBox = document.getElementById('teacher-panel-box');
+      if (appState.teacherUnlocked) {
+        authBox.classList.add('hidden');
+        panelBox.classList.remove('hidden');
+        populateTeacherShopSelect();
+        renderTeacherPriceEditor();
+        renderTeacherStudentSummary();
+      } else {
+        authBox.classList.remove('hidden');
+        panelBox.classList.add('hidden');
+      }
+    }
+
+    function populateTeacherShopSelect() {
+      const sel = document.getElementById('teacher-shop-select');
+      if (!sel) return;
+      sel.innerHTML = appState.shops
+        .map(s => `<option value="${s.id}">${s.title} (${s.sellerName})</option>`)
+        .join('');
+    }
+
+    function renderTeacherPriceEditor() {
+      const sel = document.getElementById('teacher-shop-select');
+      const list = document.getElementById('teacher-prices-list');
+      if (!sel || !list) return;
+
+      const shop = appState.shops.find(s => s.id === sel.value) || appState.shops[0];
+      list.innerHTML = shop.items
+        .map(item => {
+          const grnPart = Math.floor(item.priceKop / 100);
+          const kopPart = item.priceKop % 100;
+          return `
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">${item.emoji}</span>
+                <div>
+                  <div class="font-black text-slate-800 text-sm">${item.name}</div>
+                  <div class="text-xs font-bold text-emerald-700">${formatKop(item.priceKop)}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  min="0"
+                  max="999"
+                  value="${grnPart}"
+                  aria-label="Гривні для ${item.name}"
+                  onchange="updateItemPriceFromTeacher('${shop.id}', '${item.id}', this.value, ${kopPart})"
+                  class="w-16 px-2 py-1.5 rounded-xl border-2 border-purple-300 bg-white font-black text-center text-sm"
+                />
+                <span class="text-xs font-extrabold text-slate-600">грн</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="99"
+                  value="${kopPart}"
+                  aria-label="Копійки для ${item.name}"
+                  onchange="updateItemPriceFromTeacher('${shop.id}', '${item.id}', ${grnPart}, this.value)"
+                  class="w-14 px-2 py-1.5 rounded-xl border-2 border-purple-300 bg-white font-black text-center text-sm"
+                />
+                <span class="text-xs font-extrabold text-slate-600">коп.</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateItemPriceFromTeacher(shopId, itemId, grnVal, kopVal) {
+      const g = Math.max(0, Math.min(999, parseInt(grnVal, 10) || 0));
+      const k = Math.max(0, Math.min(99, parseInt(kopVal, 10) || 0));
+      const nextKop = Math.max(25, g * 100 + k); // мінімальна ціна 25 коп.
+
+      const shop = appState.shops.find(s => s.id === shopId);
+      const item = shop && shop.items.find(i => i.id === itemId);
+      if (item) {
+        SoundFX.coin();
+        item.priceKop = nextKop;
+        renderTeacherPriceEditor();
+        showToast(`Нова ціна для «${item.name}»: ${formatKop(nextKop)}`, 'success');
+      }
+    }
+
+    function resetAllShopPrices() {
+      SoundFX.success();
+      appState.shops = JSON.parse(JSON.stringify(DEFAULT_SHOPS));
+      renderTeacherPriceEditor();
+      showToast('Усі ціни у 6 магазинах повернуто до початкових!', 'info');
+    }
+
+    function renderTeacherStudentSummary() {
+      const box = document.getElementById('teacher-student-summary');
+      if (!box) return;
+      const st = appState.stats;
+      box.innerHTML = `
+        <div class="bg-white p-2.5 rounded-xl border border-sky-200">
+          Учень: <span class="text-slate-900 font-black">${escapeHtml(appState.student.name)} (${escapeHtml(appState.student.grade)})</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-sky-200">
+          Покупок і чеків: <span class="text-emerald-700 font-black">${st.purchasesCompleted} / ${st.receiptsCheckedCorrect}</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-sky-200">
+          Тест: <span class="text-purple-700 font-black">${st.quizScore} / ${st.quizTotal}</span>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       15. СТАРТ ДОДАТКУ
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
